@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Linked Up — Word Game 2</title>
+<style>
+button{min-height:2.75rem}
+body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+*{box-sizing:border-box}
+:root{
+  --bg:#f4f1e8;--panel:#fffdf6;--ink:#23201a;--muted:#6f6a5e;--line:#ddd5c2;
+  --tile:#ece5d3;--tile-ink:#2a261e;--sel:#2a261e;--sel-ink:#fff8e7;
+  --accent:#b3541e;--good:#2e7d4f;--bad:#b3261e;
+  --g0:#e9c46a;--g1:#7fc8a9;--g2:#f2a49b;--g3:#b8a9e8;--gink:#26221a;
+  --shadow:0 10px 30px rgba(60,50,20,.14);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#171512;--panel:#221f1a;--ink:#f2ecdd;--muted:#a89f8d;--line:#3a352b;
+    --tile:#322d24;--tile-ink:#f2ecdd;--sel:#f2ecdd;--sel-ink:#23201a;
+    --accent:#e08a4c;--good:#6fce97;--bad:#ff8a80;
+    --g0:#c9a13b;--g1:#3f8f6d;--g2:#c96a5e;--g3:#7d6fc4;--gink:#171512;
+    --shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:ui-rounded,"Avenir Next","Segoe UI",system-ui,sans-serif;
+  -webkit-tap-highlight-color:transparent}
+main{max-width:640px;margin:0 auto;padding:18px 14px 28px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(2rem,8vw,3rem);letter-spacing:.01em;line-height:1;
+  font-family:Georgia,"Times New Roman",serif;font-weight:800}
+h1 .up{color:var(--accent)}
+.tag{margin:6px 0 0;color:var(--muted);font-size:.98rem}
+.iconbtn{background:var(--panel);color:var(--ink);border:1.5px solid var(--line);
+  border-radius:12px;padding:0 14px;font:inherit;font-weight:700;cursor:pointer}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 12px}
+.stat{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;
+  padding:8px 6px;text-align:center;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:1.25rem;line-height:1.15}
+.stat span{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.dots{display:flex;gap:6px;align-items:center;justify-content:center;margin:4px 0 12px;
+  color:var(--muted);font-weight:700;font-size:.9rem}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--accent);display:inline-block}
+.dot.spent{background:transparent;border:2px solid var(--line)}
+.msg{min-height:1.5em;text-align:center;font-weight:800;font-size:1.05rem;margin:0 0 10px}
+.msg.bad{color:var(--bad)} .msg.good{color:var(--good)}
+.solved{display:grid;gap:8px;margin-bottom:8px}
+.group{border-radius:16px;padding:12px 10px;text-align:center;color:var(--gink);
+  animation:pop .35s ease}
+.group h2{margin:0 0 3px;font-size:.95rem;letter-spacing:.06em;text-transform:uppercase}
+.group p{margin:0;font-weight:700;font-size:1.02rem}
+@keyframes pop{from{transform:scale(.94);opacity:.4}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.group{animation:none}.tile{transition:none}}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{border:0;border-radius:16px;background:var(--tile);color:var(--tile-ink);
+  font:inherit;font-weight:800;letter-spacing:.02em;cursor:pointer;
+  min-height:76px;padding:6px 2px;font-size:clamp(.78rem,3.4vw,1.05rem);
+  transition:transform .12s ease,background .12s ease,color .12s ease;word-break:break-word}
+.tile.long{font-size:clamp(.62rem,2.7vw,.85rem)}
+.tile:active{transform:scale(.96)}
+.tile[aria-pressed="true"]{background:var(--sel);color:var(--sel-ink);transform:scale(.97)}
+.tile:focus-visible,.iconbtn:focus-visible,.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.btn{border:1.5px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;
+  padding:0 20px;font:inherit;font-weight:800;cursor:pointer}
+.btn.primary{background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.35;cursor:default}
+.how{margin-top:22px;background:var(--panel);border:1.5px solid var(--line);
+  border-radius:16px;padding:14px 16px;color:var(--muted);line-height:1.5}
+.how b{color:var(--ink)}
+.end{text-align:center;background:var(--panel);border:1.5px solid var(--line);
+  border-radius:18px;padding:20px 16px;margin-top:14px;box-shadow:var(--shadow)}
+.end h2{margin:0 0 6px;font-family:Georgia,serif;font-size:1.7rem}
+.end p{margin:0 0 14px;color:var(--muted)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div>
+      <h1>LINKED <span class="up">UP</span></h1>
+      <p class="tag">Sixteen words. Four hidden groups. Find them all.</p>
+    </div>
+    <button class="iconbtn" id="soundBtn" aria-pressed="true">Sound: On</button>
+  </div>
+
+  <div class="hud" aria-label="Game status">
+    <div class="stat"><b id="puzzleNum">1 / 8</b><span>Puzzle</span></div>
+    <div class="stat"><b id="score">0</b><span>Score</span></div>
+    <div class="stat"><b id="streak">0</b><span>Streak</span></div>
+    <div class="stat"><b id="timer">0:00</b><span>Time</span></div>
+  </div>
+
+  <div class="dots" id="dots" aria-label="Mistakes remaining"></div>
+  <p class="msg" id="msg" role="status" aria-live="polite">Pick four words that belong together.</p>
+
+  <div class="solved" id="solved"></div>
+  <div class="grid" id="grid"></div>
+
+  <div class="end" id="end" hidden>
+    <h2 id="endTitle"></h2>
+    <p id="endText"></p>
+    <button class="btn primary" id="nextBtn">Next puzzle</button>
+  </div>
+
+  <div class="controls" id="controls">
+    <button class="btn" id="shuffleBtn">Shuffle</button>
+    <button class="btn" id="clearBtn">Deselect all</button>
+    <button class="btn" id="hintBtn">Hint (−25)</button>
+    <button class="btn primary" id="submitBtn" disabled>Submit</button>
+  </div>
+
+  <section class="how">
+    <b>How to play:</b> Tap four words you think share a connection, then hit Submit.
+    A correct group locks in and reveals its category. You get four mistakes per puzzle —
+    a wrong guess that's three-quarters right tells you "one away." Faster solves and
+    clean streaks earn bonus points. Eight puzzles in the pack; clear them all, then run it back.
+  </section>
+</main>
+
+<script>
+"use strict";
+var PUZZLES = [
+  [["Chess pieces","PAWN","ROOK","BISHOP","KNIGHT"],
+   ["Coffee drinks","LATTE","MOCHA","ESPRESSO","CAPPUCCINO"],
+   ["___fish","STAR","JELLY","CAT","SWORD"],
+   ["Things with keys","PIANO","MAP","LOCK","KEYBOARD"]],
+  [["___house","TREE","LIGHT","WARE","COURT"],
+   ["Fruits","APPLE","PEAR","PLUM","PEACH"],
+   ["Dance styles","SALSA","TANGO","WALTZ","SWING"],
+   ["Card suits","HEART","DIAMOND","CLUB","SPADE"]],
+  [["Planets","MARS","VENUS","SATURN","MERCURY"],
+   ["Metals","IRON","COPPER","TIN","LEAD"],
+   ["___ball","FOOT","BASE","BASKET","SNOW"],
+   ["Breakfast foods","BACON","TOAST","WAFFLE","OMELET"]],
+  [["Dog breeds","BEAGLE","POODLE","CORGI","BOXER"],
+   ["___cake","PAN","CUP","CHEESE","FRUIT"],
+   ["Ocean animals","SHARK","WHALE","OCTOPUS","SEAL"],
+   ["Weather","RAIN","SNOW","HAIL","FOG"]],
+  [["Colors","VIOLET","INDIGO","SCARLET","AMBER"],
+   ["Gemstones","RUBY","OPAL","PEARL","TOPAZ"],
+   ["___room","BED","BATH","CLASS","MUSH"],
+   ["Kitchen tools","WHISK","LADLE","TONGS","SPATULA"]],
+  [["___berry","STRAW","BLUE","BLACK","RASP"],
+   ["Trees","OAK","PINE","MAPLE","BIRCH"],
+   ["Currencies","DOLLAR","EURO","PESO","YEN"],
+   ["Pasta shapes","PENNE","ROTINI","FUSILLI","RIGATONI"]],
+  [["___light","SUN","MOON","FLASH","SPOT"],
+   ["Birds","ROBIN","EAGLE","OWL","FALCON"],
+   ["Ice cream flavors","VANILLA","CHOCOLATE","MINT","COFFEE"],
+   ["Music ingredients","TEMPO","RHYTHM","MELODY","HARMONY"]],
+  [["___man","SNOW","SUPER","BAT","SPIDER"],
+   ["Vegetables","CARROT","BROCCOLI","SPINACH","CELERY"],
+   ["Board games","CHESS","CHECKERS","MONOPOLY","SCRABBLE"],
+   ["___day","BIRTH","HOLI","WEEK","SUN"]]
+];
+
+var $ = function(id){ return document.getElementById(id); };
+var puzzleIdx = 0, score = 0, streak = 0, mistakes = 0, hintsUsed = 0;
+var board = [], selected = [], solvedGroups = [], over = false;
+var seconds = 0, timerId = null, soundOn = true, audioCtx = null;
+var tried = {};
+
+function shuffle(a){
+  for (var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function fmt(s){ return Math.floor(s/60) + ":" + ("0" + (s%60)).slice(-2); }
+
+function beep(freq, dur, type){
+  if (!soundOn) return;
+  try{
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.12, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  }catch(e){}
+}
+function jingle(notes){
+  notes.forEach(function(n, i){ setTimeout(function(){ beep(n, 0.18, "triangle"); }, i * 110); });
+}
+
+function setMsg(text, cls){
+  var m = $("msg"); m.textContent = text; m.className = "msg" + (cls ? " " + cls : "");
+}
+function renderHud(){
+  $("puzzleNum").textContent = (puzzleIdx + 1) + " / " + PUZZLES.length;
+  $("score").textContent = score;
+  $("streak").textContent = streak;
+  $("timer").textContent = fmt(seconds);
+  var d = $("dots"); d.innerHTML = "Mistakes left&nbsp;";
+  for (var i = 0; i < 4; i++){
+    var s = document.createElement("span");
+    s.className = "dot" + (i < mistakes ? " spent" : "");
+    d.appendChild(s);
+  }
+}
+function renderBoard(){
+  var grid = $("grid"); grid.innerHTML = "";
+  board.forEach(function(word){
+    var b = document.createElement("button");
+    b.className = "tile" + (word.length > 8 ? " long" : ""); b.textContent = word;
+    b.setAttribute("aria-pressed", selected.indexOf(word) >= 0 ? "true" : "false");
+    b.addEventListener("click", function(){ toggle(word); });
+    grid.appendChild(b);
+  });
+  $("submitBtn").disabled = selected.length !== 4 || over;
+  $("clearBtn").disabled = selected.length === 0 || over;
+  $("hintBtn").disabled = over;
+  $("shuffleBtn").disabled = over;
+}
+function renderSolved(){
+  var box = $("solved"); box.innerHTML = "";
+  solvedGroups.forEach(function(g){
+    var div = document.createElement("div");
+    div.className = "group";
+    div.style.background = "var(--g" + g.color + ")";
+    var h = document.createElement("h2"); h.textContent = g.name;
+    var p = document.createElement("p"); p.textContent = g.words.join("  ·  ");
+    div.appendChild(h); div.appendChild(p); box.appendChild(div);
+  });
+}
+function toggle(word){
+  if (over) return;
+  var i = selected.indexOf(word);
+  if (i >= 0){ selected.splice(i, 1); beep(320, 0.06); }
+  else if (selected.length < 4){ selected.push(word); beep(520 + selected.length * 60, 0.07); }
+  else { setMsg("Four is the max — deselect one first.", "bad"); beep(180, 0.12, "square"); return; }
+  renderBoard();
+}
+function groupOf(word){
+  var groups = PUZZLES[puzzleIdx];
+  for (var i = 0; i < groups.length; i++)
+    if (groups[i].slice(1).indexOf(word) >= 0) return i;
+  return -1;
+}
+function submit(){
+  if (selected.length !== 4 || over) return;
+  var key = selected.slice().sort().join(",");
+  if (tried[key]){ setMsg("You already tried that combo.", "bad"); beep(200, 0.12, "square"); return; }
+  tried[key] = true;
+  var counts = {};
+  selected.forEach(function(w){ var g = groupOf(w); counts[g] = (counts[g] || 0) + 1; });
+  var best = Math.max.apply(null, Object.keys(counts).map(function(k){ return counts[k]; }));
+
+  if (best === 4){
+    var gi = groupOf(selected[0]);
+    var grp = PUZZLES[puzzleIdx][gi];
+    solvedGroups.push({ name: grp[0], words: grp.slice(1), color: solvedGroups.length });
+    board = board.filter(function(w){ return selected.indexOf(w) < 0; });
+    selected = [];
+    var pts = 100 + streak * 10;
+    score += pts; streak++;
+    jingle([523, 659, 784]);
+    setMsg("Locked in: " + grp[0] + "  (+" + pts + ")", "good");
+    renderSolved(); renderBoard(); renderHud();
+    if (solvedGroups.length === 4) finish(true);
+    return;
+  }
+  mistakes++; streak = 0;
+  beep(160, 0.22, "sawtooth");
+  if (mistakes >= 4){ renderHud(); finish(false); return; }
+  setMsg(best === 3 ? "One away! Three of those belong together." : "Not a group. Keep hunting.", "bad");
+  renderHud();
+}
+function finish(won){
+  over = true;
+  clearInterval(timerId);
+  if (!won){
+    PUZZLES[puzzleIdx].forEach(function(grp){
+      var already = solvedGroups.some(function(g){ return g.name === grp[0]; });
+      if (!already) solvedGroups.push({ name: grp[0], words: grp.slice(1), color: solvedGroups.length });
+    });
+    board = []; selected = [];
+    renderSolved(); renderBoard();
+    setMsg("Out of mistakes — here are the groups.", "bad");
+    jingle([392, 330, 262]);
+    $("endText").textContent = "Score so far: " + score + ". Shake it off — next one's yours.";
+  } else {
+    var bonus = Math.max(0, 300 - seconds * 2) + (mistakes === 0 ? 150 : 0);
+    score += bonus;
+    setMsg("Puzzle cleared in " + fmt(seconds) + "!", "good");
+    jingle([523, 659, 784, 1047]);
+    $("endText").textContent = "Time bonus +" + bonus +
+      (mistakes === 0 ? " (includes a flawless +150)" : "") +
+      ". Score so far: " + score + ".";
+  }
+  $("endTitle").textContent = won ? "Linked up!" : "So close.";
+  $("nextBtn").textContent = puzzleIdx === PUZZLES.length - 1 ? "Play the pack again" : "Next puzzle";
+  $("end").hidden = false;
+  $("controls").hidden = true;
+  renderHud();
+}
+function startPuzzle(idx){
+  puzzleIdx = idx; mistakes = 0; hintsUsed = 0; seconds = 0;
+  selected = []; solvedGroups = []; over = false; tried = {};
+  board = shuffle(PUZZLES[idx].reduce(function(acc, g){ return acc.concat(g.slice(1)); }, []));
+  $("end").hidden = true; $("controls").hidden = false;
+  setMsg("Pick four words that belong together.");
+  renderSolved(); renderBoard(); renderHud();
+  clearInterval(timerId);
+  timerId = setInterval(function(){ if (!over){ seconds++; $("timer").textContent = fmt(seconds); } }, 1000);
+}
+
+$("submitBtn").addEventListener("click", submit);
+$("clearBtn").addEventListener("click", function(){ selected = []; beep(300, 0.06); renderBoard(); });
+$("shuffleBtn").addEventListener("click", function(){ shuffle(board); beep(440, 0.06); renderBoard(); });
+$("hintBtn").addEventListener("click", function(){
+  if (over) return;
+  var remaining = PUZZLES[puzzleIdx].filter(function(grp){
+    return !solvedGroups.some(function(g){ return g.name === grp[0]; });
+  });
+  if (!remaining.length) return;
+  var grp = remaining[Math.floor(Math.random() * remaining.length)];
+  score = Math.max(0, score - 25); hintsUsed++;
+  setMsg("Hint: one group is \u201C" + grp[0] + ".\u201D");
+  beep(880, 0.1, "triangle");
+  renderHud();
+});
+$("nextBtn").addEventListener("click", function(){
+  if (puzzleIdx === PUZZLES.length - 1){ score = 0; streak = 0; startPuzzle(0); }
+  else startPuzzle(puzzleIdx + 1);
+});
+$("soundBtn").addEventListener("click", function(){
+  soundOn = !soundOn;
+  this.textContent = "Sound: " + (soundOn ? "On" : "Off");
+  this.setAttribute("aria-pressed", soundOn ? "true" : "false");
+  if (soundOn) beep(660, 0.08);
+});
+document.addEventListener("keydown", function(e){
+  if (e.key === "Enter" && selected.length === 4 && !over) submit();
+});
+startPuzzle(0);
+</script>
+</body>
+</html>

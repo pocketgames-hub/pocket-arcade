@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Word Game Bundle</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #e9eef3;
+        --panel: #ffffff;
+        --panel-2: #f2f6f9;
+        --ink: #17222e;
+        --muted: #5b6b7a;
+        --line: #cfdae3;
+        --coral: #e4572e;
+        --teal: #0e7c7b;
+        --gold: #d99a16;
+        --tile: #fff7e0;
+        --tile-ink: #3a2c07;
+        --tile-edge: #e3c878;
+        --good: #2e7d46;
+        --mid: #c98f12;
+        --bad: #8a97a3;
+        --shadow: 0 18px 40px rgba(23, 34, 46, .14);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0e141c;
+          --panel: #18222e;
+          --panel-2: #111a24;
+          --ink: #eef4f9;
+          --muted: #a3b3c2;
+          --line: #2c3c4c;
+          --coral: #ff7a4d;
+          --teal: #2fb3b1;
+          --gold: #f0b93e;
+          --tile: #2b2413;
+          --tile-ink: #ffe9a8;
+          --tile-edge: #6b571f;
+          --good: #3fae62;
+          --mid: #d9a52a;
+          --bad: #54626f;
+          --shadow: 0 18px 40px rgba(0, 0, 0, .45);
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(circle at 12% 0%, color-mix(in srgb, var(--teal) 16%, transparent), transparent 42%),
+          radial-gradient(circle at 92% 8%, color-mix(in srgb, var(--coral) 14%, transparent), transparent 40%),
+          var(--bg);
+        color: var(--ink);
+        font-family: "Archivo", system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      main { max-width: 880px; margin: 0 auto; padding: 28px 16px 48px; }
+      header { text-align: center; margin-bottom: 22px; }
+      h1 { margin: 0; font-size: clamp(1.9rem, 6vw, 3.1rem); font-weight: 900; letter-spacing: -.02em; line-height: 1.05; }
+      h1 .a { color: var(--coral); } h1 .b { color: var(--teal); } h1 .c { color: var(--gold); }
+      header p { margin: 10px auto 0; max-width: 34rem; color: var(--muted); font-size: 1rem; line-height: 1.5; }
+
+      .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+      .tab {
+        appearance: none; border: 2px solid var(--line); background: var(--panel); color: var(--ink);
+        border-radius: 16px; padding: 12px 8px; cursor: pointer; font: inherit; text-align: center;
+        transition: border-color .15s, transform .15s;
+      }
+      .tab strong { display: block; font-size: clamp(.92rem, 3.4vw, 1.08rem); font-weight: 900; }
+      .tab span { display: block; margin-top: 2px; font-size: .78rem; color: var(--muted); font-weight: 500; }
+      .tab[data-game="scramble"].active { border-color: var(--coral); box-shadow: inset 0 -4px 0 var(--coral); }
+      .tab[data-game="six"].active { border-color: var(--teal); box-shadow: inset 0 -4px 0 var(--teal); }
+      .tab[data-game="hunt"].active { border-color: var(--gold); box-shadow: inset 0 -4px 0 var(--gold); }
+      .tab:active { transform: scale(.98); }
+
+      .panel {
+        display: none; background: var(--panel); border: 1px solid var(--line);
+        border-radius: 22px; box-shadow: var(--shadow); padding: clamp(18px, 4vw, 32px);
+      }
+      .panel.active { display: block; }
+      .panel h2 { margin: 0 0 4px; font-size: 1.45rem; font-weight: 900; letter-spacing: -.01em; }
+      .panel .how { margin: 0 0 18px; color: var(--muted); line-height: 1.5; font-size: .95rem; }
+
+      .stats { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+      .stat {
+        font-family: "IBM Plex Mono", monospace; font-size: .85rem; font-weight: 700;
+        background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px;
+      }
+      .stat b { color: var(--coral); }
+      #panel-six .stat b { color: var(--teal); }
+      #panel-hunt .stat b { color: var(--gold); }
+      .stat.urgent b { color: var(--coral); animation: pulse 1s infinite; }
+      @keyframes pulse { 50% { opacity: .35; } }
+
+      .tiles { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 8px 0 20px; }
+      .tile {
+        width: clamp(42px, 11vw, 58px); height: clamp(48px, 12.5vw, 64px);
+        display: grid; place-items: center; border-radius: 10px;
+        background: var(--tile); color: var(--tile-ink);
+        border: 1px solid var(--tile-edge); border-bottom: 4px solid var(--tile-edge);
+        font-size: clamp(1.4rem, 5vw, 1.9rem); font-weight: 900; text-transform: uppercase;
+        user-select: none;
+      }
+      .tile.pop { animation: pop .3s ease; }
+      @keyframes pop { 40% { transform: translateY(-6px) rotate(-2deg); } }
+      .shake { animation: shake .35s ease; }
+      @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+
+      form.guess { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+      input[type="text"] {
+        font: inherit; font-weight: 700; font-size: 1.1rem; text-transform: uppercase; letter-spacing: .12em;
+        text-align: center; padding: 12px 14px; border-radius: 12px; min-width: 0;
+        border: 2px solid var(--line); background: var(--panel-2); color: var(--ink); outline: none;
+      }
+      input[type="text"]:focus { border-color: var(--teal); }
+      #scramble-input { width: min(280px, 62vw); }
+      #six-input { width: min(190px, 50vw); }
+      #hunt-input { width: min(240px, 58vw); }
+      input:disabled { opacity: .5; }
+
+      .btn {
+        appearance: none; border: 0; cursor: pointer; font: inherit; font-weight: 900;
+        border-radius: 12px; padding: 12px 20px; font-size: 1rem; color: #fff;
+        transition: transform .12s, filter .12s;
+      }
+      .btn:hover { filter: brightness(1.08); }
+      .btn:active { transform: scale(.97); }
+      .btn:disabled { opacity: .45; cursor: default; }
+      .btn-coral { background: var(--coral); }
+      .btn-teal { background: var(--teal); }
+      .btn-gold { background: var(--gold); color: #2b1e02; }
+      .btn-ghost {
+        background: transparent; color: var(--ink); border: 2px solid var(--line); font-weight: 700;
+      }
+
+      .controls { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+      .feedback { min-height: 1.6em; text-align: center; margin: 16px 0 0; font-weight: 700; font-size: 1.02rem; }
+      .feedback.good { color: var(--good); }
+      .feedback.bad { color: var(--coral); }
+      .hintline { text-align: center; color: var(--muted); margin: 8px 0 0; min-height: 1.4em; font-style: italic; }
+
+      .grid { display: grid; gap: 6px; justify-content: center; margin-bottom: 18px; }
+      .row { display: grid; grid-template-columns: repeat(5, clamp(46px, 13vw, 58px)); gap: 6px; }
+      .cell {
+        aspect-ratio: 1; display: grid; place-items: center; border-radius: 9px;
+        border: 2px solid var(--line); background: var(--panel-2);
+        font-size: 1.5rem; font-weight: 900; text-transform: uppercase; user-select: none;
+      }
+      .cell.filled { border-color: var(--muted); animation: pop .18s ease; }
+      .cell.hit { background: var(--good); border-color: var(--good); color: #fff; }
+      .cell.near { background: var(--mid); border-color: var(--mid); color: #fff; }
+      .cell.miss { background: var(--bad); border-color: var(--bad); color: #fff; }
+      .legend { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; color: var(--muted); font-size: .85rem; margin-bottom: 18px; }
+      .legend i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin-right: 6px; vertical-align: -2px; }
+      .keyboard { display: grid; gap: 6px; max-width: 520px; margin: 18px auto 0; }
+      .krow { display: flex; gap: 5px; justify-content: center; }
+      .key {
+        appearance: none; border: 0; cursor: pointer; font: inherit; font-weight: 700;
+        flex: 1; max-width: 46px; padding: 12px 0; border-radius: 8px; font-size: .92rem;
+        background: var(--panel-2); color: var(--ink); border: 1px solid var(--line);
+      }
+      .key.wide { max-width: 68px; flex: 1.5; font-size: .8rem; }
+      .key.hit { background: var(--good); color: #fff; border-color: var(--good); }
+      .key.near { background: var(--mid); color: #fff; border-color: var(--mid); }
+      .key.miss { background: var(--bad); color: #fff; border-color: var(--bad); opacity: .75; }
+
+      .board {
+        display: grid; grid-template-columns: repeat(4, clamp(58px, 17vw, 78px)); gap: 8px;
+        justify-content: center; margin-bottom: 20px;
+      }
+      .board button {
+        appearance: none; cursor: pointer; font: inherit; aspect-ratio: 1; border-radius: 12px;
+        background: var(--tile); color: var(--tile-ink);
+        border: 1px solid var(--tile-edge); border-bottom: 5px solid var(--tile-edge);
+        font-size: clamp(1.5rem, 6vw, 2rem); font-weight: 900; text-transform: uppercase;
+        transition: transform .12s;
+      }
+      .board button:active { transform: translateY(3px); border-bottom-width: 2px; }
+      .found { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin-top: 16px; min-height: 2rem; }
+      .chip {
+        font-family: "IBM Plex Mono", monospace; font-weight: 700; font-size: .88rem;
+        background: color-mix(in srgb, var(--gold) 22%, var(--panel)); color: var(--ink);
+        border: 1px solid var(--gold); border-radius: 999px; padding: 5px 13px; text-transform: uppercase;
+      }
+      .chip.missed { background: var(--panel-2); border-color: var(--line); color: var(--muted); text-decoration: line-through; }
+      .found-empty { color: var(--muted); font-size: .9rem; align-self: center; }
+
+      footer { text-align: center; color: var(--muted); font-size: .88rem; margin-top: 22px; line-height: 1.6; }
+      @media (prefers-reduced-motion: reduce) {
+        .tile.pop, .shake, .cell.filled, .stat.urgent b { animation: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Three word games.<br /><span class="a">One</span> <span class="b">little</span> <span class="c">bundle.</span></h1>
+        <p>Unscramble against the clock, crack a five-letter word in six tries, and hunt hidden words in the letter grid. Pick a game and go.</p>
+      </header>
+
+      <nav class="tabs" aria-label="Choose a game">
+        <button class="tab active" data-game="scramble" type="button"><strong>Scramble Sprint</strong><span>60 seconds</span></button>
+        <button class="tab" data-game="six" type="button"><strong>Six Tries</strong><span>5-letter word</span></button>
+        <button class="tab" data-game="hunt" type="button"><strong>Word Hunt</strong><span>10 hidden words</span></button>
+      </nav>
+
+      <section class="panel active" id="panel-scramble" aria-label="Scramble Sprint">
+        <h2>Scramble Sprint</h2>
+        <p class="how">Unscramble each word before the minute runs out. Longer words pay more, streaks add a bonus, and a hint costs 10 points. The clock pauses while you're on another game.</p>
+        <div class="stats">
+          <span class="stat" id="s-time-stat">Time <b id="s-time">60</b>s</span>
+          <span class="stat">Score <b id="s-score">0</b></span>
+          <span class="stat">Streak <b id="s-streak">0</b></span>
+          <span class="stat">Solved <b id="s-solved">0</b></span>
+        </div>
+        <div class="tiles" id="s-tiles" aria-label="Scrambled letters"></div>
+        <form class="guess" id="s-form">
+          <input type="text" id="scramble-input" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Your answer" aria-label="Your answer" />
+          <button class="btn btn-coral" type="submit" id="s-check">Check</button>
+        </form>
+        <div class="controls">
+          <button class="btn btn-ghost" type="button" id="s-hint">Hint (−10)</button>
+          <button class="btn btn-ghost" type="button" id="s-skip">Skip word</button>
+          <button class="btn btn-ghost" type="button" id="s-restart">Restart sprint</button>
+        </div>
+        <p class="hintline" id="s-hintline"></p>
+        <p class="feedback" id="s-feedback" aria-live="polite">Type the word and hit Check — the clock starts on your first guess.</p>
+      </section>
+
+      <section class="panel" id="panel-six" aria-label="Six Tries">
+        <h2>Six Tries</h2>
+        <p class="how">I'm thinking of a five-letter word. You get six guesses — each one tells you how close you are.</p>
+        <div class="legend">
+          <span><i style="background:var(--good)"></i>Right spot</span>
+          <span><i style="background:var(--mid)"></i>Wrong spot</span>
+          <span><i style="background:var(--bad)"></i>Not in the word</span>
+        </div>
+        <div class="stats" style="justify-content:center">
+          <span class="stat">Wins <b id="w-wins">0</b></span>
+          <span class="stat">Played <b id="w-played">0</b></span>
+          <span class="stat">Guesses left <b id="w-left">6</b></span>
+        </div>
+        <div class="grid" id="w-grid" aria-label="Your guesses"></div>
+        <form class="guess" id="w-form">
+          <input type="text" id="six-input" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="5 letters" aria-label="Five letter guess" />
+          <button class="btn btn-teal" type="submit" id="w-check">Guess</button>
+          <button class="btn btn-ghost" type="button" id="w-new">New word</button>
+        </form>
+        <p class="feedback" id="w-feedback" aria-live="polite">Take your first guess.</p>
+        <div class="keyboard" id="w-keyboard" aria-label="Letter keyboard"></div>
+      </section>
+
+      <section class="panel" id="panel-hunt" aria-label="Word Hunt">
+        <h2>Word Hunt</h2>
+        <p class="how">Ten words are hiding in this grid, each spelled by stepping to neighboring letters — diagonals count. Tap letters or type, then submit. You have 90 seconds; the clock starts on your first word and pauses on other games.</p>
+        <div class="stats">
+          <span class="stat" id="h-time-stat">Time <b id="h-time">90</b>s</span>
+          <span class="stat">Score <b id="h-score">0</b></span>
+          <span class="stat">Found <b id="h-count">0 / 10</b></span>
+        </div>
+        <div class="board" id="h-board" aria-label="Letter grid"></div>
+        <form class="guess" id="h-form">
+          <input type="text" id="hunt-input" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Found a word?" aria-label="Found word" />
+          <button class="btn btn-gold" type="submit" id="h-check">Submit</button>
+        </form>
+        <div class="controls">
+          <button class="btn btn-ghost" type="button" id="h-clear">Clear</button>
+          <button class="btn btn-ghost" type="button" id="h-hint">Hint (−5)</button>
+          <button class="btn btn-ghost" type="button" id="h-new">New board</button>
+        </div>
+        <p class="hintline" id="h-hintline"></p>
+        <p class="feedback" id="h-feedback" aria-live="polite"></p>
+        <div class="found" id="h-found"><span class="found-empty">Words you find will land here.</span></div>
+      </section>
+
+      <footer>New words every round — restart any game for a fresh set.<br />Scores live for this visit only.</footer>
+    </main>
+
+    <script>
+      (function () {
+        "use strict";
+        var $ = function (id) { return document.getElementById(id); };
+        function shuffle(a) {
+          var arr = a.slice();
+          for (var i = arr.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+          }
+          return arr;
+        }
+        function clean(v) { return v.trim().toUpperCase().replace(/[^A-Z]/g, ""); }
+
+        var active = "scramble";
+        var tabs = document.querySelectorAll(".tab");
+        tabs.forEach(function (tab) {
+          tab.addEventListener("click", function () {
+            active = tab.getAttribute("data-game");
+            tabs.forEach(function (t) { t.classList.toggle("active", t === tab); });
+            ["scramble", "six", "hunt"].forEach(function (g) {
+              $("panel-" + g).classList.toggle("active", g === active);
+            });
+          });
+        });
+
+        /* Scramble Sprint */
+        var SCRAMBLE_WORDS = [
+          ["PLANET", "It orbits a star"], ["BRIDGE", "It gets you across the river"],
+          ["GUITAR", "Six strings, endless songs"], ["WINTER", "The coldest season"],
+          ["CASTLE", "A king's fortified home"], ["BANANA", "A yellow fruit monkeys love"],
+          ["ROCKET", "It flies to space"], ["PENCIL", "You write and erase with it"],
+          ["GARDEN", "Where the vegetables grow"], ["TURTLE", "Slow, steady, and shelled"],
+          ["CAMERA", "It captures the moment"], ["ORANGE", "A fruit and a color"],
+          ["PIRATE", "He sails for buried treasure"], ["VELVET", "Soft, plush fabric"],
+          ["HARBOR", "Where ships come to rest"], ["JUNGLE", "Dense, wild, and green"],
+          ["MAGNET", "It pulls metal toward it"], ["SILVER", "Second place medal metal"],
+          ["THUNDER", "The rumble after lightning"], ["DIAMOND", "A girl's best friend, they say"],
+          ["KITCHEN", "Where dinner gets made"], ["LIBRARY", "Quiet, please — books live here"],
+          ["MOUNTAIN", "You climb it because it's there"], ["PENGUIN", "A flightless bird in a tux"],
+          ["RAINBOW", "Seven colors after the rain"], ["SUNSET", "The sky's evening show"],
+          ["TREASURE", "X marks the spot"], ["VOYAGE", "A long journey by sea"],
+          ["WHISPER", "A very quiet voice"], ["ZEBRA", "Stripes, but not a horse"]
+        ];
+        var s = { order: [], idx: 0, word: "", hint: "", hintUsed: false,
+                  score: 0, streak: 0, solved: 0, time: 60, running: false, over: false };
+
+        function scrambleOf(word) {
+          var out = word, tries = 0;
+          while (out === word && tries < 20) { out = shuffle(word.split("")).join(""); tries++; }
+          return out;
+        }
+        function sRender() {
+          $("s-time").textContent = s.time;
+          $("s-score").textContent = s.score;
+          $("s-streak").textContent = s.streak;
+          $("s-solved").textContent = s.solved;
+          $("s-time-stat").classList.toggle("urgent", s.running && s.time <= 10);
+        }
+        function sNext() {
+          if (s.idx >= s.order.length) { s.order = shuffle(SCRAMBLE_WORDS); s.idx = 0; }
+          var pair = s.order[s.idx++];
+          s.word = pair[0]; s.hint = pair[1]; s.hintUsed = false;
+          $("s-hintline").textContent = "";
+          var box = $("s-tiles"); box.innerHTML = "";
+          scrambleOf(s.word).split("").forEach(function (ch) {
+            var d = document.createElement("div");
+            d.className = "tile pop"; d.textContent = ch;
+            box.appendChild(d);
+          });
+          $("scramble-input").value = "";
+        }
+        function sFeedback(msg, kind) {
+          var f = $("s-feedback"); f.textContent = msg;
+          f.className = "feedback" + (kind ? " " + kind : "");
+        }
+        function sStart() {
+          s.order = shuffle(SCRAMBLE_WORDS); s.idx = 0;
+          s.score = 0; s.streak = 0; s.solved = 0; s.time = 60;
+          s.running = false; s.over = false;
+          $("scramble-input").disabled = false; $("s-check").disabled = false;
+          sNext(); sRender();
+          sFeedback("Type the word and hit Check — the clock starts on your first guess.", "");
+        }
+        function sEnd() {
+          s.running = false; s.over = true;
+          $("scramble-input").disabled = true; $("s-check").disabled = true;
+          sFeedback("Time! That last word was " + s.word + ". Final score: " + s.score +
+                    " with " + s.solved + " solved. Hit Restart sprint to run it back.", "good");
+          sRender();
+        }
+        $("s-form").addEventListener("submit", function (e) {
+          e.preventDefault();
+          if (s.over) return;
+          if (!s.running) s.running = true;
+          var guess = clean($("scramble-input").value);
+          if (!guess) return;
+          if (guess === s.word) {
+            var pts = s.word.length * 10 + s.streak * 5 - (s.hintUsed ? 10 : 0);
+            s.score += pts; s.streak++; s.solved++;
+            sFeedback("Correct — " + s.word + "! +" + pts + " points.", "good");
+            sNext();
+          } else {
+            s.streak = 0;
+            sFeedback("Not quite — those letters make a different word. Try again.", "bad");
+            var box = $("s-tiles");
+            box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake");
+            $("scramble-input").select();
+          }
+          sRender();
+        });
+        $("s-hint").addEventListener("click", function () {
+          if (s.over) return;
+          s.hintUsed = true;
+          $("s-hintline").textContent = "Hint: " + s.hint + " (" + s.word.length + " letters)";
+        });
+        $("s-skip").addEventListener("click", function () {
+          if (s.over) return;
+          if (!s.running) s.running = true;
+          sFeedback("Skipped — that one was " + s.word + ".", "");
+          s.streak = 0; sNext(); sRender();
+        });
+        $("s-restart").addEventListener("click", sStart);
+        sStart();
+
+        /* Six Tries */
+        var ANSWERS = ["APPLE","BRAVE","CRANE","DELTA","EAGLE","FLAME","GRAPE","HAPPY","IVORY","JUMBO",
+          "KNEEL","LEMON","MANGO","NOBLE","OCEAN","PIANO","QUICK","RIVER","SOLAR","TIGER",
+          "UMBRA","VIVID","WALTZ","YOUTH","ZEBRA","CLOUD","DANCE","EARTH","FROST","GLIDE",
+          "HONEY","IGLOO","JAZZY","KOALA","LIGHT","MAPLE","NIGHT","OLIVE","PEACH","QUEST",
+          "ROAST","STONE","TULIP","URBAN","VALVE","WHEAT","XENON","YEAST","ZESTY","BREAD"];
+        var w = { answer: "", row: 0, over: false, wins: 0, played: 0, keyState: {} };
+        var RANK = { miss: 1, near: 2, hit: 3 };
+
+        function wBuildGrid() {
+          var grid = $("w-grid"); grid.innerHTML = "";
+          for (var r = 0; r < 6; r++) {
+            var row = document.createElement("div"); row.className = "row";
+            for (var c = 0; c < 5; c++) {
+              var cell = document.createElement("div"); cell.className = "cell";
+              row.appendChild(cell);
+            }
+            grid.appendChild(row);
+          }
+        }
+        function wKey(label, cls, fn) {
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "key " + cls; b.textContent = label;
+          if (label.length === 1) b.setAttribute("data-letter", label);
+          b.addEventListener("click", fn);
+          return b;
+        }
+        function wBuildKeyboard() {
+          var kb = $("w-keyboard"); kb.innerHTML = "";
+          ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"].forEach(function (letters, i) {
+            var row = document.createElement("div"); row.className = "krow";
+            if (i === 2) row.appendChild(wKey("ENTER", "wide", function () { wSubmit(); }));
+            letters.split("").forEach(function (ch) {
+              row.appendChild(wKey(ch, "", function () {
+                var input = $("six-input");
+                if (input.value.length < 5) { input.value = clean(input.value + ch); wPreview(); }
+              }));
+            });
+            if (i === 2) row.appendChild(wKey("⌫", "wide", function () {
+              var input = $("six-input");
+              input.value = input.value.slice(0, -1); wPreview();
+            }));
+            kb.appendChild(row);
+          });
+        }
+        function wPreview() {
+          if (w.over || w.row >= 6) return;
+          var val = clean($("six-input").value);
+          var cells = $("w-grid").children[w.row].children;
+          for (var i = 0; i < 5; i++) {
+            cells[i].textContent = val[i] || "";
+            cells[i].classList.toggle("filled", !!val[i]);
+          }
+        }
+        function wFeedback(msg, kind) {
+          var f = $("w-feedback"); f.textContent = msg;
+          f.className = "feedback" + (kind ? " " + kind : "");
+        }
+        function wRender() {
+          $("w-wins").textContent = w.wins;
+          $("w-played").textContent = w.played;
+          $("w-left").textContent = w.over ? 0 : 6 - w.row;
+        }
+        function wNew() {
+          var next;
+          do { next = ANSWERS[Math.floor(Math.random() * ANSWERS.length)]; } while (next === w.answer);
+          w.answer = next; w.row = 0; w.over = false; w.keyState = {};
+          $("six-input").value = ""; $("six-input").disabled = false; $("w-check").disabled = false;
+          wBuildGrid(); wBuildKeyboard(); wRender();
+          wFeedback("Take your first guess.", "");
+        }
+        function wSubmit() {
+          if (w.over) return;
+          var guess = clean($("six-input").value);
+          if (guess.length !== 5) { wFeedback("Guesses need exactly five letters.", "bad"); return; }
+          var states = ["miss", "miss", "miss", "miss", "miss"];
+          var remaining = {};
+          var i, ch;
+          for (i = 0; i < 5; i++) {
+            if (guess[i] === w.answer[i]) states[i] = "hit";
+            else remaining[w.answer[i]] = (remaining[w.answer[i]] || 0) + 1;
+          }
+          for (i = 0; i < 5; i++) {
+            if (states[i] === "hit") continue;
+            ch = guess[i];
+            if (remaining[ch] > 0) { states[i] = "near"; remaining[ch]--; }
+          }
+          var cells = $("w-grid").children[w.row].children;
+          for (i = 0; i < 5; i++) {
+            cells[i].textContent = guess[i];
+            cells[i].className = "cell " + states[i];
+            ch = guess[i];
+            if (!w.keyState[ch] || RANK[states[i]] > RANK[w.keyState[ch]]) w.keyState[ch] = states[i];
+          }
+          document.querySelectorAll("#w-keyboard .key[data-letter]").forEach(function (k) {
+            var st = w.keyState[k.getAttribute("data-letter")];
+            k.className = "key" + (st ? " " + st : "");
+          });
+          w.row++;
+          $("six-input").value = "";
+          if (guess === w.answer) {
+            w.over = true; w.wins++; w.played++;
+            var praise = ["In one! Unreal.", "Two guesses — sharp.", "Three. Nicely done.",
+                          "Four. Solid solve.", "Five — cutting it close.", "Six. Phew, just in time."];
+            wFeedback(praise[w.row - 1] + " The word was " + w.answer + ".", "good");
+            $("six-input").disabled = true; $("w-check").disabled = true;
+          } else if (w.row >= 6) {
+            w.over = true; w.played++;
+            wFeedback("Out of tries — the word was " + w.answer + ". Hit New word for another.", "bad");
+            $("six-input").disabled = true; $("w-check").disabled = true;
+          } else {
+            wFeedback((6 - w.row) + (6 - w.row === 1 ? " guess" : " guesses") + " left.", "");
+          }
+          wRender();
+        }
+        $("w-form").addEventListener("submit", function (e) { e.preventDefault(); wSubmit(); });
+        $("six-input").addEventListener("input", wPreview);
+        $("w-new").addEventListener("click", wNew);
+        wNew();
+
+        /* Word Hunt */
+        var BOARDS = [
+          { grid: "CATSREADBOOKPLAY",
+            words: ["CAT", "CATS", "CAR", "READ", "BOOK", "LOOK", "PLAY", "TEA", "ARE", "STARE"] },
+          { grid: "STARMOONFISHBIRD",
+            words: ["STAR", "MOON", "FISH", "BIRD", "RAT", "TAR", "SOON", "FIRS", "RIB", "FIR"] },
+          { grid: "GOLDRAINSNOWLEAF",
+            words: ["GOLD", "RAIN", "SNOW", "LEAF", "SLOW", "RAIL", "SAIL", "GRAIN", "OLD", "WIN"] }
+        ];
+        var h = { board: 0, found: {}, foundCount: 0, score: 0, time: 90, running: false, over: false };
+
+        function hRender() {
+          $("h-time").textContent = h.time;
+          $("h-score").textContent = h.score;
+          $("h-count").textContent = h.foundCount + " / 10";
+          $("h-time-stat").classList.toggle("urgent", h.running && h.time <= 10);
+        }
+        function hChips(missed) {
+          var box = $("h-found"); box.innerHTML = "";
+          var shown = 0;
+          BOARDS[h.board].words.forEach(function (word) {
+            if (h.found[word]) {
+              var c = document.createElement("span");
+              c.className = "chip"; c.textContent = word;
+              box.appendChild(c); shown++;
+            } else if (missed) {
+              var m = document.createElement("span");
+              m.className = "chip missed"; m.textContent = word;
+              box.appendChild(m); shown++;
+            }
+          });
+          if (!shown) box.innerHTML = '<span class="found-empty">Words you find will land here.</span>';
+        }
+        function hFeedback(msg, kind) {
+          var f = $("h-feedback"); f.textContent = msg;
+          f.className = "feedback" + (kind ? " " + kind : "");
+        }
+        function hNew(nextBoard) {
+          if (nextBoard) h.board = (h.board + 1) % BOARDS.length;
+          h.found = {}; h.foundCount = 0; h.time = 90; h.running = false; h.over = false;
+          $("hunt-input").disabled = false; $("h-check").disabled = false;
+          $("hunt-input").value = ""; $("h-hintline").textContent = "";
+          var board = $("h-board"); board.innerHTML = "";
+          BOARDS[h.board].grid.split("").forEach(function (ch) {
+            var b = document.createElement("button");
+            b.type = "button"; b.textContent = ch;
+            b.setAttribute("aria-label", "Add letter " + ch);
+            b.addEventListener("click", function () {
+              if (h.over) return;
+              $("hunt-input").value = clean($("hunt-input").value + ch);
+              $("hunt-input").focus();
+            });
+            board.appendChild(b);
+          });
+          hChips(false); hRender(); hFeedback("", "");
+        }
+        function hEnd(won) {
+          h.running = false; h.over = true;
+          $("hunt-input").disabled = true; $("h-check").disabled = true;
+          hChips(true);
+          hFeedback(won
+            ? "All ten found with " + h.time + "s to spare! Score: " + h.score + ". Try a new board."
+            : "Time! You found " + h.foundCount + " of 10 for " + h.score + " points. The crossed-out words were still hiding.",
+            won ? "good" : "bad");
+          hRender();
+        }
+        $("h-form").addEventListener("submit", function (e) {
+          e.preventDefault();
+          if (h.over) return;
+          var guess = clean($("hunt-input").value);
+          if (!guess) return;
+          if (!h.running) h.running = true;
+          if (h.found[guess]) {
+            hFeedback("Already found " + guess + " — keep hunting.", "bad");
+          } else if (BOARDS[h.board].words.indexOf(guess) !== -1) {
+            h.found[guess] = true; h.foundCount++;
+            var pts = guess.length * 10;
+            h.score += pts;
+            hFeedback(guess + " — that's one! +" + pts + " points.", "good");
+            hChips(false);
+            if (h.foundCount === 10) { hEnd(true); return; }
+          } else {
+            hFeedback(guess + " isn't one of the ten hidden words.", "bad");
+          }
+          $("hunt-input").value = "";
+          hRender();
+        });
+        $("h-clear").addEventListener("click", function () { $("hunt-input").value = ""; $("hunt-input").focus(); });
+        $("h-hint").addEventListener("click", function () {
+          if (h.over) return;
+          var left = BOARDS[h.board].words.filter(function (word) { return !h.found[word]; });
+          if (!left.length) return;
+          var pick = left[Math.floor(Math.random() * left.length)];
+          h.score = Math.max(0, h.score - 5);
+          $("h-hintline").textContent = "Hint: one hidden word starts with " + pick[0] +
+            " and has " + pick.length + " letters.";
+          hRender();
+        });
+        $("h-new").addEventListener("click", function () { hNew(true); });
+        hNew(false);
+
+        /* Shared clock — pauses while you're on another game */
+        setInterval(function () {
+          if (active === "scramble" && s.running && !s.over) {
+            s.time--;
+            if (s.time <= 0) { s.time = 0; sEnd(); } else sRender();
+          }
+          if (active === "hunt" && h.running && !h.over) {
+            h.time--;
+            if (h.time <= 0) { h.time = 0; hEnd(false); } else hRender();
+          }
+        }, 1000);
+      })();
+    </script>
+  </body>
+</html>
