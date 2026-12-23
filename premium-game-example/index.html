@@ -514,14 +514,14 @@ function killEnemy(e){
   if(!reduced)shake=Math.max(shake,e.type==="brute"?7:2.5);
   dropPickup(e.x,e.y);
   updateHUD();
-  if(kills>=LEVELS[levelIdx].kills){
+  if(kills>=LEVELS[levelIdx].kills&&mode==="play"){
     enemies.forEach(function(o){explode(o.x,o.y,"#ffc94d",16,1)});enemies=[];
-    setTimeout(function(){if(mode==="play")completeLevel()},650);
     mode="clearing";
+    setTimeout(function(){if(mode==="clearing")completeLevel()},650);
   }
 }
 function hurtPlayer(dmg){
-  if(player.invuln>0||player.dashT>0)return;
+  if(mode!=="play"||player.invuln>0||player.dashT>0)return;
   if(player.shield>0){player.shield=0;player.invuln=1;explode(player.x,player.y,"#2ee6c8",18,1);tone(520,.2,"triangle",.08,-200);toast("Shield absorbed the hit");return}
   player.hp-=dmg;player.invuln=.9;combo=0;
   explode(player.x,player.y,"#ff8a7a",22,1.1);sHurt();
