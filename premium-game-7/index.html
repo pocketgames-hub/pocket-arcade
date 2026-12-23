@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Tideborn — Relics of the Deep · Premium</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#04121f;--bg2:#07263a;--panel:rgba(10,42,62,.82);--panel2:rgba(13,54,78,.9);
+  --ink:#eaf7f4;--muted:#9fc6c4;--gold:#f2c66d;--gold2:#d99a35;--teal:#2dd4bf;--coral:#fb7185;
+  --line:rgba(148,220,214,.22);--radius:20px;
+}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:Outfit,system-ui,sans-serif;color:var(--ink);
+  background:
+    radial-gradient(900px 500px at 85% -10%,rgba(45,212,191,.20),transparent 60%),
+    radial-gradient(700px 500px at -10% 30%,rgba(56,130,246,.16),transparent 60%),
+    linear-gradient(180deg,#06283f 0%,var(--bg) 55%,#020a13 100%);
+  min-height:100dvh;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  overflow-x:hidden;
+}
+.bubbles{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.bubbles i{position:absolute;bottom:-40px;border-radius:50%;border:1px solid rgba(165,243,252,.35);
+  background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.5),rgba(165,243,252,.05) 60%);
+  animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-115dvh) translateX(24px)}}
+@media (prefers-reduced-motion:reduce){.bubbles i{animation:none;display:none}*{transition:none!important}}
+.wrap{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:18px 16px 40px}
+button{font:inherit;cursor:pointer;border:0;min-height:44px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* ---------- HOME ---------- */
+.hero{text-align:center;padding:26px 8px 8px}
+.crown{font-size:12px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);font-weight:700}
+h1{font-family:Marcellus,serif;font-weight:400;font-size:clamp(52px,11vw,96px);letter-spacing:.14em;margin:6px 0 0;
+  background:linear-gradient(180deg,#fff8e6,#f2c66d 55%,#b97e26);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 6px 24px rgba(242,198,109,.25))}
+.sub{font-family:Marcellus,serif;font-size:clamp(17px,3.4vw,24px);letter-spacing:.28em;text-transform:uppercase;color:#cdeeea;margin-top:2px}
+.tag{color:var(--muted);max-width:560px;margin:14px auto 0;line-height:1.55;font-size:16px}
+.badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.badge{border:1px solid var(--line);background:rgba(8,38,56,.7);padding:7px 13px;border-radius:999px;font-size:13px;font-weight:600;color:#cdeeea}
+.badge b{color:var(--gold)}
+.cta-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+.btn{border-radius:16px;padding:14px 26px;font-weight:800;font-size:17px;transition:transform .15s,filter .15s}
+.btn:active{transform:scale(.97)}
+.btn-gold{background:linear-gradient(180deg,#ffe1a1,var(--gold) 45%,var(--gold2));color:#3a2403;box-shadow:0 10px 30px rgba(217,154,53,.35)}
+.btn-ghost{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 18px;text-align:center;min-width:104px}
+.stat .n{font-size:22px;font-weight:800;color:var(--gold)}
+.stat .l{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em}
+
+.section{margin-top:34px}
+.section h2{font-family:Marcellus,serif;font-weight:400;letter-spacing:.16em;text-transform:uppercase;font-size:20px;margin:0 0 4px}
+.section p{color:var(--muted);margin:0 0 14px;line-height:1.5}
+.chapter{margin-top:20px}
+.chapter-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.chapter-head h3{font-family:Marcellus,serif;font-weight:400;font-size:19px;margin:0;letter-spacing:.06em}
+.chapter-head span{color:var(--muted);font-size:14px}
+.levels{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+@media(max-width:560px){.levels{grid-template-columns:repeat(2,1fr)}}
+.level{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:left;color:var(--ink);
+  display:flex;flex-direction:column;gap:3px;transition:transform .15s,border-color .15s;min-height:104px}
+.level:not(:disabled):hover{transform:translateY(-2px);border-color:rgba(242,198,109,.6)}
+.level:disabled{opacity:.45;cursor:not-allowed}
+.level .num{font-size:12px;letter-spacing:.2em;color:var(--teal);font-weight:700;text-transform:uppercase}
+.level .name{font-weight:700;font-size:16px;line-height:1.25}
+.level .meta{color:var(--muted);font-size:13px;margin-top:auto}
+.stars{color:var(--gold);letter-spacing:2px;font-size:15px}
+.stars .off{color:rgba(255,255,255,.22)}
+
+.skins{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:560px){.skins{grid-template-columns:repeat(2,1fr)}}
+.skin{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 12px;text-align:center;color:var(--ink)}
+.skin[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.skin:disabled{opacity:.5;cursor:not-allowed}
+.orb{width:44px;height:44px;border-radius:50%;margin:0 auto 8px;box-shadow:0 0 22px var(--glow)}
+.skin .sname{font-weight:700}
+.skin .sreq{color:var(--muted);font-size:13px;margin-top:2px}
+
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:700px){.how{grid-template-columns:1fr}}
+.how div{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;line-height:1.55;color:#d7efec}
+.how b{color:var(--gold);display:block;margin-bottom:4px}
+.foot{text-align:center;color:var(--muted);font-size:13px;margin-top:36px;line-height:1.6}
+
+/* ---------- GAME ---------- */
+#gameView{display:none}
+.hud{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 0 12px}
+.hud .title{flex:1;min-width:170px}
+.hud .title .ch{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--teal);font-weight:700}
+.hud .title .lv{font-family:Marcellus,serif;font-size:26px;letter-spacing:.04em}
+.pill{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;white-space:nowrap}
+.pill span{color:var(--gold)}
+.iconbtn{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:14px;padding:10px 15px;font-weight:700}
+.iconbtn:active{transform:scale(.96)}
+.board-shell{position:relative;background:linear-gradient(180deg,rgba(10,52,76,.9),rgba(4,24,40,.95));
+  border:1px solid var(--line);border-radius:26px;padding:12px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+canvas#board{display:block;width:100%;height:auto;border-radius:16px;touch-action:none}
+.progress{height:10px;background:rgba(255,255,255,.09);border-radius:999px;overflow:hidden;margin:14px 2px 4px}
+.progress i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--teal),var(--gold));transition:width .35s}
+.progress-label{color:var(--muted);font-size:13px;text-align:center}
+.controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.dpad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,56px);gap:6px;justify-content:center;margin-top:16px}
+.dpad button{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:16px;font-size:22px;font-weight:800}
+.dpad button:active{background:rgba(45,212,191,.35)}
+.dpad .sp{visibility:hidden}
+.keys{text-align:center;color:var(--muted);font-size:13px;margin-top:12px}
+@media(max-width:700px){.keys{display:none}}
+
+/* ---------- OVERLAY ---------- */
+.overlay{position:fixed;inset:0;background:rgba(2,10,18,.78);backdrop-filter:blur(6px);z-index:20;
+  display:none;align-items:center;justify-content:center;padding:18px}
+.overlay.open{display:flex}
+.card{background:linear-gradient(180deg,#0b3550,#062238);border:1px solid rgba(242,198,109,.45);border-radius:26px;
+  max-width:520px;width:100%;padding:30px 26px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.6);
+  max-height:calc(100dvh - 40px);overflow:auto}
+.card .kicker{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--teal);font-weight:700}
+.card h2{font-family:Marcellus,serif;font-weight:400;font-size:34px;margin:8px 0;letter-spacing:.05em}
+.card p{color:#cdeeea;line-height:1.65;margin:10px 0}
+.bigstars{font-size:46px;letter-spacing:10px;color:var(--gold);text-shadow:0 0 26px rgba(242,198,109,.55);margin:8px 0}
+.bigstars .off{color:rgba(255,255,255,.18);text-shadow:none}
+.card .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.unlock-note{border:1px dashed rgba(242,198,109,.6);border-radius:14px;padding:10px 14px;color:var(--gold);font-weight:700;margin-top:14px;display:none}
+</style>
+</head>
+<body>
+<div class="bubbles" id="bubbles" aria-hidden="true"></div>
+<div class="wrap">
+
+  <!-- HOME -->
+  <main id="homeView">
+    <div class="hero">
+      <div class="crown">✦ Premium Edition ✦</div>
+      <h1>TIDEBORN</h1>
+      <div class="sub">Relics of the Deep</div>
+      <p class="tag">The sea swallowed a kingdom and scattered its glowing relics. You are the last Tidekeeper — push every relic home to its shrine, chapter by chapter, down to the Abyssal Court.</p>
+      <div class="badges">
+        <span class="badge"><b>12</b> handcrafted levels</span>
+        <span class="badge"><b>3</b> story chapters</span>
+        <span class="badge"><b>4</b> unlockable relics</span>
+        <span class="badge">No ads · No timers</span>
+      </div>
+      <div class="cta-row">
+        <button class="btn btn-gold" id="playBtn">▶&nbsp; Begin the Descent</button>
+        <button class="btn btn-ghost" id="soundBtn" aria-pressed="true">🔊 Sound on</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="n" id="statStars">0 / 36</div><div class="l">Stars</div></div>
+        <div class="stat"><div class="n" id="statLevels">0 / 12</div><div class="l">Levels cleared</div></div>
+        <div class="stat"><div class="n" id="statMoves">0</div><div class="l">Total moves</div></div>
+      </div>
+    </div>
+
+    <section class="section" aria-label="Level map">
+      <h2>The Descent</h2>
+      <p>Clear a level to unlock the next. Earn up to three stars per level by finishing in fewer moves — stars unlock new relics below.</p>
+      <div id="map"></div>
+    </section>
+
+    <section class="section" aria-label="Relic unlocks">
+      <h2>Relic Collection</h2>
+      <p>Choose the relic you push. New relics unlock as your star total grows.</p>
+      <div class="skins" id="skins"></div>
+    </section>
+
+    <section class="section" aria-label="How to play">
+      <h2>How to Play</h2>
+      <p></p>
+      <div class="how">
+        <div><b>1 · Move</b>Arrow keys, WASD, swipe, or the on-screen pad. Walk into a relic to push it one tile.</div>
+        <div><b>2 · Seat every relic</b>Push each glowing relic onto a gold shrine ring. A seated relic chimes and locks its light in.</div>
+        <div><b>3 · Mind the corners</b>A relic pushed into a bare corner is stuck. Undo freely — there is no penalty, only your star rating.</div>
+      </div>
+    </section>
+    <p class="foot">Tideborn — Relics of the Deep · Premium Game<br>Progress, stars and unlocks are kept for this session.</p>
+  </main>
+
+  <!-- GAME -->
+  <main id="gameView">
+    <div class="hud">
+      <button class="iconbtn" id="backBtn">← Map</button>
+      <div class="title"><div class="ch" id="hudChapter"></div><div class="lv" id="hudLevel"></div></div>
+      <div class="pill">Moves <span id="hudMoves">0</span></div>
+      <div class="pill">Par <span id="hudPar">0</span></div>
+      <div class="pill">Relics <span id="hudRelics">0/0</span></div>
+    </div>
+    <div class="board-shell">
+      <canvas id="board" width="880" height="640" aria-label="Game board. Use arrow keys, swipe, or the direction pad to move."></canvas>
+      <div class="progress" aria-hidden="true"><i id="progFill"></i></div>
+      <div class="progress-label" id="progLabel"></div>
+    </div>
+    <div class="controls">
+      <button class="iconbtn" id="undoBtn">↩ Undo</button>
+      <button class="iconbtn" id="restartBtn">⟳ Restart</button>
+      <button class="iconbtn" id="hintBtn">✦ Hint</button>
+      <button class="iconbtn" id="soundBtn2" aria-pressed="true">🔊 Sound</button>
+    </div>
+    <div class="dpad" aria-label="Direction pad">
+      <span class="sp"></span><button data-dir="up" aria-label="Move up">▲</button><span class="sp"></span>
+      <button data-dir="left" aria-label="Move left">◀</button><button data-dir="down" aria-label="Move down">▼</button><button data-dir="right" aria-label="Move right">▶</button>
+    </div>
+    <p class="keys">Arrow keys or WASD to move · U to undo · R to restart</p>
+  </main>
+</div>
+
+<!-- STORY / WIN OVERLAY -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="ovTitle">
+  <div class="card">
+    <div class="kicker" id="ovKicker"></div>
+    <h2 id="ovTitle"></h2>
+    <div class="bigstars" id="ovStars" style="display:none"></div>
+    <p id="ovText"></p>
+    <div class="unlock-note" id="ovUnlock"></div>
+    <div class="row" id="ovButtons"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= DATA ================= */
+var CHAPTERS=[
+ {name:"Chapter I · The Shallows",place:"Sunlit ruins, knee-deep in legend.",
+  story:"A hundred years ago the tide took the kingdom of Aurel in a single night. Its relics still glow beneath the shallows — and every shrine left empty lets the dark creep a little closer. You are the Tidekeeper. Begin where the water is kind."},
+ {name:"Chapter II · The Kelpwood",place:"A drowned forest that remembers the wind.",
+  story:"Deeper now. The Kelpwood grew through Aurel's streets, and its roots have tangled the shrines. The relics here are heavier, the paths narrower — and something in the green dark is watching you work."},
+ {name:"Chapter III · The Abyssal Court",place:"Where the king still sits, and waits.",
+  story:"At the bottom of the world stands the Abyssal Court, lit only by relics no hand has touched in a century. Seat the final relics, Tidekeeper, and the kingdom may finally rest — or rise."}
+];
+/* # wall · . floor · P keeper · O relic · G shrine */
+var LEVELS=[
+ {name:"First Light",par:14,map:["#######","#.....#","#.P.O.#","#....G#","#.....#","#######"]},
+ {name:"Twin Lanterns",par:26,map:["########","#......#","#.P.O.G#","#......#","#.O...G#","#......#","########"]},
+ {name:"The Broken Arch",par:34,map:["########","#..#...#","#.P#O.G#","#..#...#","#.O...G#","#......#","########"]},
+ {name:"Sunken Steps",par:44,map:["#########","#.......#","#.##.##.#","#.#P.O.G#","#.#.....#","#.O....G#","#.......#","#########"]},
+ {name:"Kelp Gate",par:48,map:["#########","#...#...#","#.P.#.OG#","#...#...#","#.O.....#","#....G..#","#...#...#","#########"]},
+ {name:"The Green Hall",par:56,map:["##########","#........#","#.P.O..G.#","#.####.#.#","#.#....#.#","#.O....G.#","#........#","##########"]},
+ {name:"Root and Stone",par:62,map:["##########","#....#...#","#.P..#OG.#","#....#...#","#.O......#","#...##.G.#","#........#","##########"]},
+ {name:"Watcher in the Kelp",par:78,map:["###########","#.........#","#.P.O...G.#","#.#####.#.#","#.#.....#.#","#.O.....G.#","#....O..G.#","#.........#","###########"]},
+ {name:"The Court Approaches",par:84,map:["###########","#....#....#","#.P..#..OG#","#....#....#","#.O.......#","#..###..G.#","#.O.....G.#","#.........#","###########"]},
+ {name:"Hall of the Drowned King",par:92,map:["############","#..........#","#.P.O....G.#","#.######.#.#","#.#......#.#","#.O......G.#","#....O...G.#","#..........#","############"]},
+ {name:"The Last Procession",par:104,map:["############","#....##....#","#.P..##..OG#","#....##....#","#.O........#","#..####..G.#","#.O......G.#","#....O...G.#","#..........#","############"]},
+ {name:"The Abyssal Throne",par:118,map:["#############","#...........#","#.P.O.....G.#","#.#######.#.#","#.#.......#.#","#.O.......G.#","#....O....G.#","#..O......G.#","#...........#","#############"]}
+];
+var SKINS=[
+ {name:"Pearl Relic",req:0,core:"#fff7e0",mid:"#f2c66d",edge:"#b97e26",glow:"rgba(242,198,109,.65)"},
+ {name:"Lagoon Relic",req:6,core:"#e0fff8",mid:"#2dd4bf",edge:"#0f766e",glow:"rgba(45,212,191,.65)"},
+ {name:"Coral Relic",req:15,core:"#ffe4e6",mid:"#fb7185",edge:"#be123c",glow:"rgba(251,113,133,.65)"},
+ {name:"Abyss Relic",req:27,core:"#ede9fe",mid:"#a78bfa",edge:"#6d28d9",glow:"rgba(167,139,250,.7)"}
+];
+var CHAPTER_THEME=[
+ {floorA:"#0d4258",floorB:"#0a374c",wall:"#14532d",wallTop:"#1d7a44",accent:"#2dd4bf"},
+ {floorA:"#0b3d3a",floorB:"#08302e",wall:"#134e2e",wallTop:"#22c55e",accent:"#4ade80"},
+ {floorA:"#1e1b4b",floorB:"#171338",wall:"#312e63",wallTop:"#6366f1",accent:"#a78bfa"}
+];
+
+/* ================= STATE ================= */
+var state={
+  unlocked:1, stars:LEVELS.map(function(){return 0}),
+  best:LEVELS.map(function(){return null}),
+  skin:0, sound:true, totalMoves:0,
+  level:0, walls:{}, goals:[], orbs:[], player:{x:0,y:0}, facing:{x:1,y:0},
+  moves:0, history:[], won:false, hintOrb:-1, hintUntil:0,
+  dispPlayer:{x:0,y:0}, dispOrbs:[], particles:[], seenChapter:{}
+};
+function totalStars(){return state.stars.reduce(function(a,b){return a+b},0)}
+function cleared(){return state.stars.filter(function(s){return s>0}).length}
+function $(id){return document.getElementById(id)}
+
+/* ================= AUDIO ================= */
+var AC=null;
+function tone(freq,dur,type,vol,when){
+  if(!state.sound)return;
+  try{
+    if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==="suspended")AC.resume();
+    var t=AC.currentTime+(when||0),o=AC.createOscillator(),g=AC.createGain();
+    o.type=type||"sine";o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||.12,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur+.02);
+  }catch(e){}
+}
+var sfx={
+  step:function(){tone(220,.07,"triangle",.05)},
+  push:function(){tone(140,.12,"triangle",.1);tone(90,.14,"sine",.08)},
+  bump:function(){tone(80,.09,"square",.04)},
+  seat:function(){tone(880,.35,"sine",.12);tone(1318,.45,"sine",.1,.08)},
+  win:function(){[523,659,784,1046].forEach(function(f,i){tone(f,.5,"sine",.12,i*.13)})},
+  unlock:function(){[784,988,1175].forEach(function(f,i){tone(f,.4,"triangle",.11,i*.1)})}
+};
+
+/* ================= HOME ================= */
+function starStr(n){var s="";for(var i=0;i<3;i++)s+='<span class="'+(i<n?"":"off")+'">★</span>';return s}
+function renderHome(){
+  $("statStars").textContent=totalStars()+" / 36";
+  $("statLevels").textContent=cleared()+" / 12";
+  $("statMoves").textContent=state.totalMoves;
+  $("playBtn").innerHTML=cleared()===0?"▶&nbsp; Begin the Descent":
+    (cleared()>=12?"▶&nbsp; Replay the Descent":"▶&nbsp; Continue — Level "+Math.min(state.unlocked,12));
+  var html="";
+  CHAPTERS.forEach(function(ch,ci){
+    html+='<div class="chapter"><div class="chapter-head"><h3>'+ch.name+'</h3><span>'+ch.place+'</span></div><div class="levels">';
+    for(var i=ci*4;i<ci*4+4;i++){
+      var locked=i+1>state.unlocked;
+      html+='<button class="level" data-level="'+i+'" '+(locked?"disabled":"")+' aria-label="Level '+(i+1)+' '+LEVELS[i].name+(locked?", locked":"")+'">'
+        +'<span class="num">Level '+(i+1)+(locked?" · 🔒":"")+'</span>'
+        +'<span class="name">'+LEVELS[i].name+'</span>'
+        +'<span class="stars">'+starStr(state.stars[i])+'</span>'
+        +'<span class="meta">'+(locked?"Clear the level before":(state.best[i]?"Best "+state.best[i]+" moves · Par "+LEVELS[i].par:"Par "+LEVELS[i].par+" moves"))+'</span>'
+        +'</button>';
+    }
+    html+="</div></div>";
+  });
+  $("map").innerHTML=html;
+  Array.prototype.forEach.call(document.querySelectorAll(".level"),function(b){
+    b.addEventListener("click",function(){startLevel(parseInt(b.getAttribute("data-level"),10),true)});
+  });
+  var ts=totalStars(),sh="";
+  SKINS.forEach(function(sk,i){
+    var locked=ts<sk.req;
+    sh+='<button class="skin" data-skin="'+i+'" aria-pressed="'+(state.skin===i)+'" '+(locked?"disabled":"")+'>'
+      +'<div class="orb" style="--glow:'+sk.glow+';background:radial-gradient(circle at 35% 30%,'+sk.core+','+sk.mid+' 55%,'+sk.edge+')"></div>'
+      +'<div class="sname">'+sk.name+'</div>'
+      +'<div class="sreq">'+(locked?"🔒 Earn "+sk.req+" stars":(state.skin===i?"Equipped":"Tap to equip"))+'</div></button>';
+  });
+  $("skins").innerHTML=sh;
+  Array.prototype.forEach.call(document.querySelectorAll(".skin"),function(b){
+    b.addEventListener("click",function(){state.skin=parseInt(b.getAttribute("data-skin"),10);sfx.seat();renderHome()});
+  });
+  var label=state.sound?"🔊 Sound on":"🔇 Sound off";
+  $("soundBtn").textContent=label;$("soundBtn").setAttribute("aria-pressed",state.sound);
+  $("soundBtn2").textContent=label;$("soundBtn2").setAttribute("aria-pressed",state.sound);
+}
+function toggleSound(){state.sound=!state.sound;if(state.sound)sfx.seat();renderHome()}
+
+/* ================= GAME ================= */
+var canvas=$("board"),ctx=canvas.getContext("2d");
+function key(x,y){return x+","+y}
+function loadLevel(idx){
+  state.level=idx;state.moves=0;state.history=[];state.won=false;state.hintOrb=-1;
+  state.walls={};state.goals=[];state.orbs=[];state.particles=[];
+  LEVELS[idx].map.forEach(function(row,y){
+    row.split("").forEach(function(c,x){
+      if(c==="#")state.walls[key(x,y)]=true;
+      if(c==="G")state.goals.push({x:x,y:y});
+      if(c==="O")state.orbs.push({x:x,y:y});
+      if(c==="P")state.player={x:x,y:y};
+    });
+  });
+  state.dispPlayer={x:state.player.x,y:state.player.y};
+  state.dispOrbs=state.orbs.map(function(o){return{x:o.x,y:o.y}});
+  state.facing={x:1,y:0};
+  updateHud();
+}
+function seatedCount(){
+  return state.orbs.filter(function(o){return state.goals.some(function(g){return g.x===o.x&&g.y===o.y})}).length;
+}
+function updateHud(){
+  var ci=Math.floor(state.level/4);
+  $("hudChapter").textContent=CHAPTERS[ci].name;
+  $("hudLevel").textContent=(state.level+1)+". "+LEVELS[state.level].name;
+  $("hudMoves").textContent=state.moves;
+  $("hudPar").textContent=LEVELS[state.level].par;
+  $("hudRelics").textContent=seatedCount()+"/"+state.orbs.length;
+  var pct=state.orbs.length?Math.round(seatedCount()/state.orbs.length*100):0;
+  $("progFill").style.width=pct+"%";
+  $("progLabel").textContent=seatedCount()===state.orbs.length?"Every relic is home. ✦":
+    seatedCount()+" of "+state.orbs.length+" relics seated on their shrines";
+}
+function snapshot(){return JSON.stringify({p:state.player,o:state.orbs,m:state.moves})}
+function restore(s){var d=JSON.parse(s);state.player=d.p;state.orbs=d.o;state.moves=d.m;state.won=false;updateHud()}
+function orbAt(x,y){for(var i=0;i<state.orbs.length;i++)if(state.orbs[i].x===x&&state.orbs[i].y===y)return i;return -1}
+function isGoal(x,y){return state.goals.some(function(g){return g.x===x&&g.y===y})}
+
+function move(dx,dy){
+  if(state.won||$("overlay").classList.contains("open"))return;
+  state.facing={x:dx,y:dy};
+  var nx=state.player.x+dx,ny=state.player.y+dy;
+  if(state.walls[key(nx,ny)]){sfx.bump();return}
+  var oi=orbAt(nx,ny);
+  if(oi>=0){
+    var bx=nx+dx,by=ny+dy;
+    if(state.walls[key(bx,by)]||orbAt(bx,by)>=0){sfx.bump();return}
+    state.history.push(snapshot());
+    var wasSeated=isGoal(nx,ny);
+    state.orbs[oi]={x:bx,y:by};state.player={x:nx,y:ny};
+    state.moves++;state.totalMoves++;
+    sfx.push();
+    if(isGoal(bx,by)&&!wasSeated){sfx.seat();burst(bx,by,26)}
+  }else{
+    state.history.push(snapshot());
+    state.player={x:nx,y:ny};state.moves++;state.totalMoves++;sfx.step();
+  }
+  if(state.history.length>400)state.history.shift();
+  state.hintOrb=-1;
+  updateHud();
+  if(seatedCount()===state.orbs.length){state.won=true;setTimeout(winLevel,650)}
+}
+function burst(gx,gy,n){
+  for(var i=0;i<n;i++){
+    var a=Math.random()*Math.PI*2,sp=.02+Math.random()*.06;
+    state.particles.push({x:gx+.5,y:gy+.5,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-.03,life:1,r:2+Math.random()*3});
+  }
+}
+function winLevel(){
+  var par=LEVELS[state.level].par;
+  var stars=state.moves<=par?3:(state.moves<=Math.round(par*1.6)?2:1);
+  var beforeStars=totalStars();
+  var prevUnlockedSkins=SKINS.filter(function(s){return beforeStars>=s.req}).length;
+  if(stars>state.stars[state.level])state.stars[state.level]=stars;
+  if(!state.best[state.level]||state.moves<state.best[state.level])state.best[state.level]=state.moves;
+  if(state.level+2>state.unlocked)state.unlocked=Math.min(12,state.level+2);
+  var nowSkins=SKINS.filter(function(s){return totalStars()>=s.req});
+  var newSkin=nowSkins.length>prevUnlockedSkins?nowSkins[nowSkins.length-1]:null;
+  state.orbs.forEach(function(o){burst(o.x,o.y,30)});
+  sfx.win();if(newSkin)setTimeout(sfx.unlock,600);
+  renderHome();
+  var last=state.level===11;
+  showOverlay({
+    kicker:CHAPTERS[Math.floor(state.level/4)].name,
+    title:last?"The Kingdom Rests":"Relics Seated",
+    stars:stars,
+    text:last
+      ?"The final relic settles into the Abyssal Throne, and for the first time in a century the deep is quiet. Light runs through Aurel's streets like a held breath released. You did it, Tidekeeper — "+state.moves+" moves on the final descent, "+totalStars()+" of 36 stars in all."
+      :"Level "+(state.level+1)+" cleared in "+state.moves+" moves (par "+par+"). "+(stars===3?"A flawless descent — the shrines are singing.":stars===2?"Beautifully done. A shorter path hides somewhere in the ruins.":"The relics are home. Replay it leaner to earn more stars."),
+    unlock:newSkin?("✦ New relic unlocked: "+newSkin.name+" — equip it on the map screen."):"",
+    buttons:last
+      ?[{label:"← Back to Map",gold:true,fn:closeToMap},{label:"Replay Finale",fn:function(){hideOverlay();loadLevel(11)}}]
+      :[{label:"Next Level ▶",gold:true,fn:function(){hideOverlay();startLevel(state.level+1,true)}},
+        {label:"Replay",fn:function(){hideOverlay();loadLevel(state.level)}},
+        {label:"Map",fn:closeToMap}]
+  });
+}
+function showOverlay(o){
+  $("ovKicker").textContent=o.kicker;$("ovTitle").textContent=o.title;$("ovText").textContent=o.text;
+  var st=$("ovStars");
+  if(o.stars){st.style.display="block";st.innerHTML=starStr(o.stars)}else st.style.display="none";
+  var un=$("ovUnlock");
+  if(o.unlock){un.style.display="block";un.textContent=o.unlock}else un.style.display="none";
+  var row=$("ovButtons");row.innerHTML="";
+  o.buttons.forEach(function(b){
+    var btn=document.createElement("button");
+    btn.className="btn "+(b.gold?"btn-gold":"btn-ghost");btn.textContent=b.label;
+    btn.addEventListener("click",b.fn);row.appendChild(btn);
+  });
+  $("overlay").classList.add("open");
+  var first=row.querySelector("button");if(first)first.focus();
+}
+function hideOverlay(){$("overlay").classList.remove("open")}
+function closeToMap(){hideOverlay();$("gameView").style.display="none";$("homeView").style.display="block";renderHome();window.scrollTo(0,0)}
+function startLevel(idx,story){
+  $("homeView").style.display="none";$("gameView").style.display="block";
+  loadLevel(idx);window.scrollTo(0,0);
+  var ci=Math.floor(idx/4);
+  if(story&&idx%4===0&&!state.seenChapter[ci]){
+    state.seenChapter[ci]=true;
+    showOverlay({kicker:CHAPTERS[ci].name,title:ci===0?"The Descent Begins":(ci===1?"Into the Kelpwood":"The Abyssal Court"),
+      text:CHAPTERS[ci].story,buttons:[{label:"Dive In ▶",gold:true,fn:hideOverlay}]});
+  }
+}
+
+/* ================= RENDER ================= */
+function roundRect(x,y,w,h,r){
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+}
+var startT=performance.now();
+function draw(now){
+  requestAnimationFrame(draw);
+  if($("gameView").style.display!=="block")return;
+  var rows=LEVELS[state.level].map,H=rows.length,W=rows[0].length;
+  var cw=canvas.width,ch=Math.round(cw*H/W);
+  if(canvas.height!==ch)canvas.height=ch;
+  var t=Math.min(cw/W,ch/H),ox=(cw-t*W)/2,oy=(ch-t*H)/2;
+  var theme=CHAPTER_THEME[Math.floor(state.level/4)],skin=SKINS[state.skin];
+  var time=(now-startT)/1000;
+  /* ease display positions */
+  function ease(d,target){d.x+=(target.x-d.x)*.22;d.y+=(target.y-d.y)*.22;
+    if(Math.abs(target.x-d.x)<.01)d.x=target.x;if(Math.abs(target.y-d.y)<.01)d.y=target.y}
+  ease(state.dispPlayer,state.player);
+  state.dispOrbs.forEach(function(d,i){if(state.orbs[i])ease(d,state.orbs[i])});
+
+  ctx.clearRect(0,0,cw,ch);
+  var bg=ctx.createLinearGradient(0,0,0,ch);
+  bg.addColorStop(0,"#083049");bg.addColorStop(1,"#03182a");
+  ctx.fillStyle=bg;ctx.fillRect(0,0,cw,ch);
+  /* light rays */
+  ctx.save();ctx.globalAlpha=.05;ctx.fillStyle="#a5f3fc";
+  for(var r=0;r<4;r++){ctx.beginPath();var rx=cw*(.15+r*.24)+Math.sin(time*.3+r)*14;
+    ctx.moveTo(rx,0);ctx.lineTo(rx+50,0);ctx.lineTo(rx+130,ch);ctx.lineTo(rx-30,ch);ctx.closePath();ctx.fill()}
+  ctx.restore();
+
+  for(var y=0;y<H;y++)for(var x=0;x<W;x++){
+    var px=ox+x*t,py=oy+y*t;
+    if(state.walls[key(x,y)]){
+      ctx.fillStyle=theme.wall;roundRect(px+2,py+2,t-4,t-4,t*.18);ctx.fill();
+      ctx.fillStyle=theme.wallTop;roundRect(px+2,py+2,t-4,t*.34,t*.16);ctx.fill();
+      ctx.fillStyle="rgba(255,255,255,.14)";
+      ctx.beginPath();ctx.arc(px+t*.3,py+t*.24,t*.05,0,7);ctx.arc(px+t*.62,py+t*.18,t*.04,0,7);ctx.fill();
+    }else{
+      ctx.fillStyle=(x+y)%2?theme.floorA:theme.floorB;
+      roundRect(px+1.5,py+1.5,t-3,t-3,t*.14);ctx.fill();
+      ctx.strokeStyle="rgba(165,243,252,.07)";ctx.lineWidth=1;ctx.stroke();
+    }
+  }
+  /* shrines */
+  state.goals.forEach(function(g,i){
+    var cx=ox+(g.x+.5)*t,cy=oy+(g.y+.5)*t,pulse=1+Math.sin(time*2.4+i)*0.06;
+    var filled=orbAt(g.x,g.y)>=0;
+    ctx.save();
+    ctx.shadowColor=filled?skin.glow:"rgba(242,198,109,.8)";ctx.shadowBlur=filled?26:14;
+    ctx.strokeStyle=filled?skin.mid:"#f2c66d";ctx.lineWidth=Math.max(3,t*.06);
+    ctx.beginPath();ctx.arc(cx,cy,t*.34*pulse,0,7);ctx.stroke();
+    ctx.strokeStyle="rgba(242,198,109,.45)";ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(cx,cy,t*.22*pulse,0,7);ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle=filled?skin.core:"#f2c66d";
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(time*.8+i);
+    ctx.fillRect(-t*.035,-t*.16,t*.07,t*.32);ctx.fillRect(-t*.16,-t*.035,t*.32,t*.07);ctx.restore();
+  });
+  /* hint arrow */
+  if(state.hintOrb>=0&&now<state.hintUntil&&state.orbs[state.hintOrb]){
+    var ho=state.orbs[state.hintOrb];
+    var best=null,bd=1e9;
+    state.goals.forEach(function(g){var d=Math.abs(g.x-ho.x)+Math.abs(g.y-ho.y);if(d<bd){bd=d;best=g}});
+    if(best){
+      ctx.save();ctx.strokeStyle="#f2c66d";ctx.lineWidth=4;ctx.setLineDash([8,7]);
+      ctx.lineDashOffset=-time*30;ctx.shadowColor="rgba(242,198,109,.8)";ctx.shadowBlur=10;
+      ctx.beginPath();ctx.moveTo(ox+(ho.x+.5)*t,oy+(ho.y+.5)*t);
+      ctx.lineTo(ox+(best.x+.5)*t,oy+(best.y+.5)*t);ctx.stroke();ctx.restore();
+    }
+  }
+  /* orbs */
+  state.dispOrbs.forEach(function(d,i){
+    var cx=ox+(d.x+.5)*t,cy=oy+(d.y+.5)*t+Math.sin(time*2+i*1.7)*t*.02;
+    var seated=state.orbs[i]&&isGoal(state.orbs[i].x,state.orbs[i].y);
+    ctx.save();ctx.shadowColor=skin.glow;ctx.shadowBlur=seated?34:20;
+    var g=ctx.createRadialGradient(cx-t*.12,cy-t*.14,t*.05,cx,cy,t*.34);
+    g.addColorStop(0,skin.core);g.addColorStop(.55,skin.mid);g.addColorStop(1,skin.edge);
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,t*.32,0,7);ctx.fill();ctx.restore();
+    ctx.fillStyle="rgba(255,255,255,.85)";
+    ctx.beginPath();ctx.arc(cx-t*.12,cy-t*.15,t*.07,0,7);ctx.fill();
+    ctx.strokeStyle="rgba(255,255,255,.5)";ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(cx,cy,t*.2,time*.6+i,time*.6+i+4.2);ctx.stroke();
+  });
+  /* keeper */
+  (function(){
+    var cx=ox+(state.dispPlayer.x+.5)*t,cy=oy+(state.dispPlayer.y+.5)*t+Math.sin(time*3)*t*.015;
+    ctx.save();ctx.shadowColor="rgba(0,0,0,.5)";ctx.shadowBlur=12;ctx.shadowOffsetY=5;
+    var g=ctx.createRadialGradient(cx-t*.1,cy-t*.16,t*.06,cx,cy,t*.4);
+    g.addColorStop(0,"#fef3c7");g.addColorStop(.6,"#f59e0b");g.addColorStop(1,"#92400e");
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,t*.36,0,7);ctx.fill();ctx.restore();
+    /* hood */
+    ctx.strokeStyle="#0f766e";ctx.lineWidth=t*.11;
+    ctx.beginPath();ctx.arc(cx,cy,t*.36,Math.PI*1.05,Math.PI*1.95);ctx.stroke();
+    /* face */
+    var fx=state.facing.x*t*.07,fy=state.facing.y*t*.05;
+    ctx.fillStyle="#fff7e6";ctx.beginPath();ctx.arc(cx+fx,cy+fy+t*.02,t*.24,0,7);ctx.fill();
+    ctx.fillStyle="#1f2937";
+    ctx.beginPath();ctx.arc(cx+fx-t*.09,cy+fy,t*.035,0,7);ctx.arc(cx+fx+t*.09,cy+fy,t*.035,0,7);ctx.fill();
+    ctx.strokeStyle="#92400e";ctx.lineWidth=2.4;
+    ctx.beginPath();ctx.arc(cx+fx,cy+fy+t*.05,t*.09,.25,Math.PI-.25);ctx.stroke();
+    /* lantern */
+    var lx=cx+state.facing.x*t*.34,ly=cy+t*.18;
+    ctx.save();ctx.shadowColor="rgba(242,198,109,.95)";ctx.shadowBlur=22;
+    ctx.fillStyle="#fde68a";ctx.beginPath();ctx.arc(lx,ly,t*.09,0,7);ctx.fill();ctx.restore();
+  })();
+  /* particles */
+  state.particles=state.particles.filter(function(p){return p.life>0});
+  state.particles.forEach(function(p){
+    p.x+=p.vx;p.y+=p.vy;p.vy-=.0012;p.life-=.018;
+    ctx.save();ctx.globalAlpha=Math.max(p.life,0);ctx.fillStyle=skin.core;
+    ctx.shadowColor=skin.glow;ctx.shadowBlur=10;
+    ctx.beginPath();ctx.arc(ox+p.x*t,oy+p.y*t,p.r,0,7);ctx.fill();ctx.restore();
+  });
+}
+requestAnimationFrame(draw);
+
+/* ================= INPUT ================= */
+var DIRS={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+Array.prototype.forEach.call(document.querySelectorAll(".dpad button"),function(b){
+  b.addEventListener("click",function(){var d=DIRS[b.getAttribute("data-dir")];move(d[0],d[1])});
+});
+document.addEventListener("keydown",function(e){
+  if($("gameView").style.display!=="block")return;
+  var k=e.key.toLowerCase();
+  var map={arrowup:"up",w:"up",arrowdown:"down",s:"down",arrowleft:"left",a:"left",arrowright:"right",d:"right"};
+  if(map[k]){e.preventDefault();var d=DIRS[map[k]];move(d[0],d[1])}
+  else if(k==="u")undo();
+  else if(k==="r")loadLevel(state.level);
+});
+var touchStart=null;
+canvas.addEventListener("pointerdown",function(e){touchStart={x:e.clientX,y:e.clientY}});
+canvas.addEventListener("pointerup",function(e){
+  if(!touchStart)return;
+  var dx=e.clientX-touchStart.x,dy=e.clientY-touchStart.y;touchStart=null;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;
+  if(Math.abs(dx)>Math.abs(dy))move(dx>0?1:-1,0);else move(0,dy>0?1:-1);
+});
+function undo(){
+  if(!state.history.length){sfx.bump();return}
+  restore(state.history.pop());sfx.step();
+}
+$("undoBtn").addEventListener("click",undo);
+$("restartBtn").addEventListener("click",function(){loadLevel(state.level);sfx.step()});
+$("hintBtn").addEventListener("click",function(){
+  for(var i=0;i<state.orbs.length;i++)if(!isGoal(state.orbs[i].x,state.orbs[i].y)){state.hintOrb=i;break}
+  state.hintUntil=performance.now()+3200;sfx.seat();
+});
+$("backBtn").addEventListener("click",closeToMap);
+$("playBtn").addEventListener("click",function(){
+  startLevel(cleared()>=12?0:Math.min(state.unlocked,12)-1,true);
+});
+$("soundBtn").addEventListener("click",toggleSound);
+$("soundBtn2").addEventListener("click",toggleSound);
+
+/* ambient bubbles */
+(function(){
+  var box=$("bubbles");
+  for(var i=0;i<22;i++){
+    var b=document.createElement("i"),s=5+Math.random()*22;
+    b.style.width=s+"px";b.style.height=s+"px";
+    b.style.left=(Math.random()*100)+"%";
+    b.style.animationDuration=(11+Math.random()*16)+"s";
+    b.style.animationDelay=(-Math.random()*20)+"s";
+    box.appendChild(b);
+  }
+})();
+
+renderHome();
+loadLevel(0);
+</script>
+</body>
+</html>
