@@ -1,0 +1,1065 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Spellbound Keep — Premium Game 4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root{
+    --night:#12102e; --night2:#1d1847; --panel:#221c52; --panel2:#2b2364;
+    --gold:#f2c14e; --gold2:#ffdf8e; --parch:#f6ecd4; --muted:#b9b0d8;
+    --rose:#ff6b81; --mint:#5fe3b3; --sky:#7cc7ff; --violet:#b388ff;
+    --line:rgba(242,193,78,.28); --shadow:0 18px 44px rgba(0,0,0,.45);
+  }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0; color:var(--parch);
+    font-family:"Alegreya Sans", system-ui, sans-serif;
+    background:
+      radial-gradient(900px 520px at 85% -10%, rgba(179,136,255,.34), transparent 60%),
+      radial-gradient(760px 480px at -10% 18%, rgba(124,199,255,.20), transparent 60%),
+      linear-gradient(180deg, #0d0b26 0%, var(--night) 34%, #171238 100%);
+    min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+    overflow-x:hidden;
+  }
+  button{ font:inherit; cursor:pointer; min-height:44px; }
+  button:disabled{ cursor:not-allowed; opacity:.45; }
+  :focus-visible{ outline:3px solid var(--sky); outline-offset:2px; border-radius:8px; }
+  .wrap{ max-width:1120px; margin:0 auto; padding:18px 16px 56px; position:relative; z-index:1; }
+
+  /* drifting motes */
+  .motes{ position:fixed; inset:0; overflow:hidden; pointer-events:none; z-index:0; }
+  .mote{ position:absolute; border-radius:50%; background:radial-gradient(circle,#ffe9a8,rgba(255,233,168,0) 70%);
+    animation:drift linear infinite; opacity:.7; }
+  @keyframes drift{ from{ transform:translateY(24px); } to{ transform:translateY(-110vh); } }
+
+  /* top bar */
+  .topbar{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+  .brand{ font-family:Cinzel,serif; font-weight:900; letter-spacing:.14em; font-size:13px; color:var(--gold2);
+    border:1px solid var(--line); padding:9px 14px; border-radius:999px; background:rgba(18,16,46,.66); }
+  .brand b{ color:#fff; }
+  .topbar .spacer{ flex:1; }
+  .pill{ display:inline-flex; align-items:center; gap:7px; font-weight:800; font-size:14px;
+    background:rgba(18,16,46,.66); border:1px solid var(--line); border-radius:999px; padding:9px 14px; min-height:40px; }
+  .iconbtn{ width:44px; height:44px; border-radius:50%; border:1px solid var(--line);
+    background:rgba(18,16,46,.66); color:var(--gold2); font-size:19px; display:grid; place-items:center; }
+  .iconbtn:hover{ background:var(--panel2); }
+
+  /* hero */
+  .hero{ position:relative; border:1px solid var(--line); border-radius:26px; overflow:hidden;
+    background:linear-gradient(160deg, rgba(43,35,100,.92), rgba(18,16,46,.94) 62%); box-shadow:var(--shadow); }
+  .hero-art{ position:absolute; inset:auto 0 0 0; height:210px; pointer-events:none; opacity:.95; }
+  .hero-inner{ position:relative; z-index:1; padding:34px 30px 150px; text-align:center; }
+  .kicker{ letter-spacing:.34em; font-size:12px; font-weight:800; color:var(--gold); text-transform:uppercase; }
+  h1{ font-family:Cinzel,serif; font-weight:900; margin:10px 0 4px; line-height:.98;
+    font-size:clamp(42px, 8.4vw, 84px); color:#fff; text-shadow:0 4px 30px rgba(179,136,255,.55); }
+  h1 .keep{ display:block; color:var(--gold); letter-spacing:.22em; font-size:.62em; margin-top:6px; }
+  .tagline{ max-width:620px; margin:14px auto 0; font-size:clamp(16px,2.4vw,19px); color:var(--muted); line-height:1.5; }
+  .tagline b{ color:var(--parch); }
+  .chips{ display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:20px 0 22px; }
+  .chip{ font-size:13px; font-weight:800; letter-spacing:.06em; padding:8px 13px; border-radius:999px;
+    border:1px solid var(--line); background:rgba(13,11,38,.55); color:var(--gold2); }
+  .chip.mint{ color:var(--mint); } .chip.rose{ color:var(--rose); }
+  .cta-row{ display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+  .btn{ border:0; border-radius:16px; padding:15px 26px; font-weight:900; font-size:17px; letter-spacing:.02em;
+    transition:transform .12s ease, filter .12s ease; }
+  .btn:active{ transform:scale(.97); }
+  .btn-gold{ background:linear-gradient(180deg,var(--gold2),var(--gold) 55%,#d99a26); color:#3a2703;
+    box-shadow:0 10px 26px rgba(242,193,78,.35), inset 0 1px 0 #fff8; }
+  .btn-gold:hover{ filter:brightness(1.06); }
+  .btn-ghost{ background:rgba(13,11,38,.5); color:var(--parch); border:1px solid var(--line); }
+  .btn-ghost:hover{ background:var(--panel2); }
+  .btn-small{ padding:11px 18px; font-size:15px; border-radius:13px; }
+
+  section{ margin-top:30px; }
+  h2{ font-family:Cinzel,serif; font-size:clamp(22px,3.6vw,30px); margin:0 0 6px; color:#fff; letter-spacing:.04em; }
+  .sub{ color:var(--muted); margin:0 0 16px; line-height:1.5; max-width:680px; }
+
+  /* campaign map */
+  .chapter{ margin-bottom:22px; }
+  .chapter-head{ display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .chapter-head h3{ font-family:Cinzel,serif; margin:0; font-size:18px; letter-spacing:.08em; color:var(--gold2); }
+  .chapter-head span{ color:var(--muted); font-size:14px; }
+  .levels{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .level{ text-align:left; border:1px solid var(--line); border-radius:18px; padding:16px; color:var(--parch);
+    background:linear-gradient(160deg,var(--panel2),var(--panel)); position:relative; overflow:hidden; min-height:118px;
+    transition:transform .12s ease, border-color .12s ease; }
+  .level:hover:not(:disabled){ transform:translateY(-3px); border-color:var(--gold); }
+  .level .num{ font-family:Cinzel,serif; font-weight:900; font-size:13px; letter-spacing:.2em; color:var(--gold); }
+  .level .enemy{ font-weight:900; font-size:19px; margin:5px 0 2px; color:#fff; line-height:1.15; }
+  .level .meta{ color:var(--muted); font-size:14px; line-height:1.35; }
+  .level .stars{ position:absolute; top:13px; right:14px; color:var(--gold); font-size:16px; letter-spacing:2px; }
+  .level .stars .off{ color:rgba(246,236,212,.22); }
+  .level.locked{ filter:saturate(.35); }
+  .level.locked .enemy{ color:var(--muted); }
+  .level.done{ border-color:rgba(95,227,179,.5); }
+  .level.boss{ background:linear-gradient(160deg,#5a2140,#2b1230); border-color:rgba(255,107,129,.55); }
+  .locktag{ display:inline-block; margin-top:8px; font-size:12px; font-weight:800; letter-spacing:.1em;
+    color:var(--muted); border:1px solid rgba(185,176,216,.4); padding:4px 9px; border-radius:999px; }
+  .donetag{ color:var(--mint); border-color:rgba(95,227,179,.5); }
+
+  /* relics + hall */
+  .two{ display:grid; grid-template-columns:1.25fr 1fr; gap:16px; align-items:start; }
+  .card{ border:1px solid var(--line); border-radius:20px; background:linear-gradient(160deg,rgba(43,35,100,.85),rgba(24,20,60,.9));
+    padding:20px; box-shadow:var(--shadow); }
+  .relic{ display:flex; gap:14px; padding:13px 0; border-bottom:1px dashed rgba(185,176,216,.22); align-items:center; }
+  .relic:last-child{ border-bottom:0; padding-bottom:2px; }
+  .relic .gem{ width:52px; height:52px; flex:0 0 52px; border-radius:15px; display:grid; place-items:center; font-size:26px;
+    background:radial-gradient(circle at 32% 28%, #ffffff55, transparent 55%), linear-gradient(150deg,var(--panel2),#171238);
+    border:1px solid var(--line); }
+  .relic.locked .gem{ filter:grayscale(1); opacity:.45; }
+  .relic h4{ margin:0; font-size:17px; color:#fff; }
+  .relic p{ margin:2px 0 0; color:var(--muted); font-size:14.5px; line-height:1.4; }
+  .relic .state{ margin-left:auto; font-size:12px; font-weight:900; letter-spacing:.1em; color:var(--mint); white-space:nowrap; }
+  .relic.locked .state{ color:var(--muted); }
+  .hall-row{ display:flex; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px dashed rgba(185,176,216,.22); font-size:15.5px; }
+  .hall-row:last-child{ border-bottom:0; }
+  .hall-row b{ color:var(--gold2); }
+  .empty{ color:var(--muted); line-height:1.55; margin:4px 0 2px; }
+  footer{ text-align:center; color:var(--muted); font-size:13.5px; margin-top:38px; line-height:1.6; }
+
+  /* battle */
+  .hidden{ display:none !important; }
+  .battle-head{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+  .battle-head h2{ margin:0; }
+  .arena{ display:grid; grid-template-columns:1fr 1.15fr; gap:16px; align-items:stretch; }
+  .stage{ position:relative; border:1px solid var(--line); border-radius:24px; overflow:hidden; min-height:430px;
+    background:
+      radial-gradient(420px 300px at 50% 8%, rgba(255,223,142,.20), transparent 62%),
+      radial-gradient(560px 380px at 50% 115%, rgba(179,136,255,.34), transparent 65%),
+      linear-gradient(180deg,#241c5e,#141038 70%);
+    box-shadow:var(--shadow); display:flex; flex-direction:column; padding:18px; }
+  .stage .moon{ position:absolute; top:16px; right:20px; width:52px; height:52px; border-radius:50%;
+    background:radial-gradient(circle at 36% 34%, #fffbe9, #f2d98c 68%, #d9b45c);
+    box-shadow:0 0 34px rgba(255,223,142,.65); }
+  .enemy-name{ font-family:Cinzel,serif; font-weight:900; font-size:clamp(21px,3.4vw,28px); color:#fff; line-height:1.1; }
+  .enemy-epithet{ color:var(--gold2); font-style:italic; margin-top:2px; }
+  .hp-row{ display:flex; align-items:center; gap:10px; margin-top:14px; font-weight:900; font-size:14px; }
+  .hpbar{ flex:1; height:16px; border-radius:999px; background:rgba(13,11,38,.7); border:1px solid rgba(246,236,212,.25); overflow:hidden; }
+  .hpfill{ height:100%; border-radius:999px; transition:width .45s ease; }
+  .hpfill.foe{ background:linear-gradient(90deg,#ff8fa3,var(--rose),#d63a55); }
+  .hpfill.you{ background:linear-gradient(90deg,#8ff5c8,var(--mint),#25b57e); }
+  .creature{ flex:1; display:grid; place-items:center; padding:10px 0 2px; position:relative; }
+  .creature svg{ width:min(270px,72vw); height:auto; filter:drop-shadow(0 20px 22px rgba(0,0,0,.5)); animation:bob 3.2s ease-in-out infinite; }
+  @keyframes bob{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-11px);} }
+  .creature.hit svg{ animation:hitshake .45s ease; }
+  @keyframes hitshake{ 0%{transform:translateX(0)} 25%{transform:translateX(-13px) rotate(-2.4deg)}
+    55%{transform:translateX(11px) rotate(2deg)} 80%{transform:translateX(-6px)} 100%{transform:translateX(0)} }
+  .creature.defeated svg{ animation:fall 1s ease forwards; }
+  @keyframes fall{ to{ transform:translateY(46px) rotate(-9deg) scale(.92); opacity:.25; filter:grayscale(.7) drop-shadow(0 8px 10px rgba(0,0,0,.5)); } }
+  .dmgpop{ position:absolute; left:50%; top:34%; transform:translateX(-50%); font-family:Cinzel,serif; font-weight:900;
+    font-size:40px; color:var(--gold2); text-shadow:0 3px 0 #7a4d00, 0 8px 22px rgba(0,0,0,.6); pointer-events:none;
+    animation:poprise 1s ease forwards; white-space:nowrap; }
+  .dmgpop.hurt{ color:#ff9db0; text-shadow:0 3px 0 #6e1226, 0 8px 22px rgba(0,0,0,.6); font-size:30px; }
+  .dmgpop.block{ color:var(--sky); font-size:26px; }
+  @keyframes poprise{ 0%{ opacity:0; transform:translate(-50%,16px) scale(.7);} 22%{ opacity:1; transform:translate(-50%,0) scale(1.12);}
+    100%{ opacity:0; transform:translate(-50%,-64px) scale(1);} }
+  .attack-clock{ margin-top:8px; }
+  .attack-clock .label{ display:flex; justify-content:space-between; font-size:13px; font-weight:800; color:var(--muted); margin-bottom:5px; }
+  .clockbar{ height:9px; border-radius:999px; background:rgba(13,11,38,.7); overflow:hidden; }
+  .clockfill{ height:100%; background:linear-gradient(90deg,var(--gold),var(--rose)); border-radius:999px; }
+
+  .spellcard{ border:1px solid var(--line); border-radius:24px; padding:20px; box-shadow:var(--shadow);
+    background:linear-gradient(165deg,rgba(43,35,100,.92),rgba(22,18,56,.95)); display:flex; flex-direction:column; }
+  .spell-top{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .stat{ font-size:13.5px; font-weight:800; padding:7px 12px; border-radius:999px; border:1px solid rgba(185,176,216,.35);
+    background:rgba(13,11,38,.5); color:var(--muted); }
+  .stat b{ color:#fff; } .stat.combo b{ color:var(--gold2); } .stat.score b{ color:var(--mint); }
+  .youhp{ margin:14px 0 4px; }
+  .clue{ text-align:center; margin:16px 0 4px; }
+  .clue .of{ font-size:12.5px; letter-spacing:.26em; font-weight:800; color:var(--gold); text-transform:uppercase; }
+  .clue p{ font-size:clamp(19px,3vw,23px); font-style:italic; margin:7px auto 0; max-width:460px; line-height:1.4; color:#fff; }
+  .slots{ display:flex; gap:7px; justify-content:center; flex-wrap:wrap; margin:18px 0 6px; min-height:58px; }
+  .slot{ width:46px; height:56px; border-radius:12px; border:2px dashed rgba(242,193,78,.45);
+    display:grid; place-items:center; font-family:Cinzel,serif; font-weight:900; font-size:26px; color:#fff;
+    background:rgba(13,11,38,.45); }
+  .slot.filled{ border-style:solid; border-color:var(--gold); background:linear-gradient(180deg,#4a3a8f,#2b2364);
+    box-shadow:0 6px 16px rgba(0,0,0,.4); animation:tilein .16s ease; }
+  .slot.wrong{ border-color:var(--rose); color:#ffb3c0; animation:hitshake .4s ease; }
+  .slot.right{ border-color:var(--mint); color:#c9ffe8; }
+  @keyframes tilein{ from{ transform:translateY(9px) scale(.85); opacity:.4;} to{ transform:none; opacity:1;} }
+  .message{ min-height:26px; text-align:center; font-weight:800; color:var(--gold2); margin:6px 0 2px; font-size:16px; }
+  .message.bad{ color:#ff9db0; } .message.good{ color:var(--mint); }
+  .rack{ display:flex; gap:9px; justify-content:center; flex-wrap:wrap; margin:12px 0 18px; }
+  .tile{ width:54px; height:62px; border-radius:14px; border:0; font-family:Cinzel,serif; font-weight:900; font-size:27px;
+    color:#3a2703; background:linear-gradient(180deg,#fff3cf,var(--gold2) 45%,var(--gold));
+    box-shadow:0 6px 0 #a8731a, 0 12px 20px rgba(0,0,0,.42); transition:transform .1s ease, opacity .15s ease; }
+  .tile:hover:not(:disabled){ transform:translateY(-3px); }
+  .tile:active:not(:disabled){ transform:translateY(2px); box-shadow:0 2px 0 #a8731a; }
+  .tile.used{ opacity:.16; transform:scale(.92); box-shadow:none; }
+  .tile.decoy-hint{ outline:3px solid var(--sky); outline-offset:2px; }
+  .tools{ display:flex; gap:9px; flex-wrap:wrap; justify-content:center; margin-top:auto; }
+  .tool{ border:1px solid var(--line); background:rgba(13,11,38,.55); color:var(--parch); border-radius:13px;
+    padding:11px 16px; font-weight:800; font-size:15px; min-height:48px; }
+  .tool:hover:not(:disabled){ background:var(--panel2); }
+  .tool b{ color:var(--gold2); }
+  .keys-hint{ text-align:center; color:var(--muted); font-size:13px; margin-top:13px; }
+
+  /* overlay */
+  .overlay{ position:fixed; inset:0; z-index:40; background:rgba(8,6,26,.78); backdrop-filter:blur(5px);
+    display:grid; place-items:center; padding:18px;
+    padding-bottom:max(18px, env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)); overflow-y:auto; }
+  .sheet{ width:min(560px,100%); border:1px solid var(--line); border-radius:24px; padding:28px 26px; text-align:center;
+    background:linear-gradient(165deg,#332a78,#1a1548 70%); box-shadow:var(--shadow); animation:sheetin .28s ease; margin:auto; }
+  @keyframes sheetin{ from{ transform:translateY(22px) scale(.97); opacity:0;} to{ transform:none; opacity:1;} }
+  .sheet .creature-mini svg{ width:150px; height:auto; }
+  .sheet h2{ font-size:clamp(26px,5vw,36px); }
+  .sheet .story{ color:var(--muted); line-height:1.6; font-size:16.5px; margin:10px auto 4px; max-width:460px; }
+  .sheet .story i{ color:var(--parch); }
+  .bigstars{ font-size:46px; letter-spacing:8px; color:var(--gold); margin:8px 0 2px; text-shadow:0 4px 18px rgba(242,193,78,.5); }
+  .bigstars .off{ color:rgba(246,236,212,.2); text-shadow:none; }
+  .result-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:18px 0; }
+  .result-grid div{ background:rgba(13,11,38,.5); border:1px solid rgba(185,176,216,.3); border-radius:14px; padding:12px 6px; }
+  .result-grid b{ display:block; font-size:23px; color:#fff; }
+  .result-grid span{ font-size:12px; letter-spacing:.12em; font-weight:800; color:var(--muted); text-transform:uppercase; }
+  .unlock-note{ border:1px solid rgba(95,227,179,.55); background:rgba(95,227,179,.1); color:#c9ffe8;
+    border-radius:14px; padding:13px 16px; font-weight:700; line-height:1.45; margin:0 0 18px; }
+  .sheet .cta-row{ margin-top:8px; }
+  .howto{ text-align:left; line-height:1.65; color:var(--muted); font-size:16px; margin:12px 0 20px; padding-left:22px; }
+  .howto b{ color:var(--parch); }
+  .howto li{ margin-bottom:8px; }
+
+  @media (max-width:860px){
+    .arena{ grid-template-columns:1fr; }
+    .stage{ min-height:0; }
+    .creature svg{ width:min(210px,58vw); }
+    .two{ grid-template-columns:1fr; }
+    .levels{ grid-template-columns:repeat(2,1fr); }
+  }
+  @media (max-width:520px){
+    .wrap{ padding:12px 11px 48px; }
+    .hero-inner{ padding:26px 16px 128px; }
+    .levels{ grid-template-columns:1fr; }
+    .level{ min-height:0; }
+    .tile{ width:47px; height:55px; font-size:24px; }
+    .slot{ width:39px; height:49px; font-size:22px; }
+    .spellcard,.stage{ padding:16px 13px; }
+    .result-grid{ grid-template-columns:repeat(3,1fr); gap:7px; }
+    .btn{ padding:14px 20px; font-size:16px; }
+    .keys-hint{ display:none; }
+  }
+  @media (prefers-reduced-motion:reduce){
+    .creature svg,.mote{ animation:none !important; }
+    *{ transition:none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="motes" id="motes" aria-hidden="true"></div>
+<div class="wrap">
+  <div class="topbar">
+    <span class="brand">✦ <b>PREMIUM</b> · GAME 4</span>
+    <span class="spacer"></span>
+    <span class="pill" id="topScore" title="Total campaign score">⭐ 0</span>
+    <span class="pill" id="topProgress" title="Levels cleared">🗺️ 0 / 12</span>
+    <button class="iconbtn" id="soundBtn" aria-label="Turn sound off">🔊</button>
+  </div>
+
+  <!-- HOME -->
+  <main id="screenHome">
+    <div class="hero">
+      <div class="hero-inner">
+        <div class="kicker">A premium word adventure</div>
+        <h1>SPELLBOUND<span class="keep">KEEP</span></h1>
+        <p class="tagline">The Dragon Queen has sealed the keep with riddles. <b>Spell the word, strike the beast</b> — twelve battles, four chapters, three relics, and one very smug dragon at the top.</p>
+        <div class="chips">
+          <span class="chip">12 LEVELS · 4 CHAPTERS</span>
+          <span class="chip">3 RELIC UNLOCKS</span>
+          <span class="chip mint">NO ADS · NO TIMERS TO BUY</span>
+          <span class="chip rose">🐉 DRAGON BOSS</span>
+        </div>
+        <div class="cta-row">
+          <button class="btn btn-gold" id="continueBtn">⚔️ Begin the quest</button>
+          <button class="btn btn-ghost" id="howBtn">📜 How to play</button>
+        </div>
+      </div>
+      <svg class="hero-art" viewBox="0 0 1120 210" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <circle cx="945" cy="52" r="34" fill="#f6e2a0" opacity=".9"/>
+        <circle cx="945" cy="52" r="52" fill="#f6e2a0" opacity=".16"/>
+        <g fill="#0d0b26">
+          <path d="M0 210 L0 168 L120 150 L240 172 L360 146 L470 168 L470 96 L500 96 L500 72 L522 40 L544 72 L544 96 L574 96 L574 168 L700 144 L820 170 L940 148 L1120 172 L1120 210 Z"/>
+          <rect x="392" y="118" width="44" height="92"/><path d="M386 120 L414 82 L442 120 Z"/>
+          <rect x="620" y="108" width="50" height="102"/><path d="M612 110 L645 68 L678 110 Z"/>
+          <rect x="505" y="60" width="34" height="150"/>
+        </g>
+        <g fill="#ffd970">
+          <rect x="408" y="140" width="11" height="16" rx="5"/><rect x="638" y="132" width="12" height="17" rx="6"/>
+          <rect x="516" y="96" width="12" height="18" rx="6"/><rect x="516" y="140" width="12" height="18" rx="6"/>
+          <rect x="150" y="182" width="9" height="12" rx="4" opacity=".8"/><rect x="880" y="180" width="9" height="12" rx="4" opacity=".8"/>
+        </g>
+        <g fill="#fff7dd"><circle cx="120" cy="40" r="2.4"/><circle cx="300" cy="66" r="1.8"/><circle cx="720" cy="34" r="2.2"/>
+        <circle cx="830" cy="84" r="1.7"/><circle cx="60" cy="96" r="1.8"/><circle cx="1040" cy="110" r="2"/></g>
+      </svg>
+    </div>
+
+    <section aria-label="Campaign map">
+      <h2>The Campaign</h2>
+      <p class="sub">Win a battle to unlock the next. Longer words hit harder, combos hit hardest — and the first three chapter bosses each guard a relic that stays with you for the rest of the quest.</p>
+      <div id="map"></div>
+    </section>
+
+    <div class="two">
+      <section class="card" style="margin-top:0" aria-label="Relics">
+        <h2 style="font-size:23px">Relics of the Keep</h2>
+        <p class="sub" style="margin-bottom:6px">Earned from chapter bosses. No store, no coins — just win.</p>
+        <div id="relics"></div>
+      </section>
+      <section class="card" style="margin-top:0" aria-label="Hall of victories">
+        <h2 style="font-size:23px">🏆 Hall of Victories</h2>
+        <p class="sub" style="margin-bottom:6px">Your best score on every battle you've won.</p>
+        <div id="hall"></div>
+      </section>
+    </div>
+
+    <footer>Spellbound Keep · Premium Game 4 · A full campaign — no ads, no energy, no “watch a video to continue.”<br>
+    Progress, stars and relics are kept for this visit; replay any cleared battle to raise its score.</footer>
+  </main>
+
+  <!-- BATTLE -->
+  <main id="screenBattle" class="hidden">
+    <div class="battle-head">
+      <button class="btn btn-ghost btn-small" id="quitBtn">← Map</button>
+      <h2 id="battleTitle">Level 1</h2>
+      <span class="spacer" style="flex:1"></span>
+      <button class="btn btn-ghost btn-small" id="pauseBtn">⏸ Pause</button>
+    </div>
+    <div class="arena">
+      <div class="stage" id="stage">
+        <div class="moon" aria-hidden="true"></div>
+        <div class="enemy-name" id="enemyName">—</div>
+        <div class="enemy-epithet" id="enemyEpithet">—</div>
+        <div class="hp-row"><span>❤️</span>
+          <div class="hpbar"><div class="hpfill foe" id="foeHpFill" style="width:100%"></div></div>
+          <span id="foeHpText">0 / 0</span>
+        </div>
+        <div class="creature" id="creature"></div>
+        <div class="attack-clock">
+          <div class="label"><span id="attackLabel">⚔️ Enemy strikes in…</span><span id="attackSecs"></span></div>
+          <div class="clockbar"><div class="clockfill" id="clockFill" style="width:100%"></div></div>
+        </div>
+      </div>
+
+      <div class="spellcard">
+        <div class="spell-top">
+          <span class="stat" id="wordStat">Word <b>1 / 4</b></span>
+          <span class="stat combo" id="comboStat">🔥 Combo <b>×0</b></span>
+          <span class="stat score" id="scoreStat">Score <b>0</b></span>
+        </div>
+        <div class="youhp">
+          <div class="hp-row" style="margin-top:0"><span>🧙 You</span>
+            <div class="hpbar"><div class="hpfill you" id="youHpFill" style="width:100%"></div></div>
+            <span id="youHpText">100</span>
+          </div>
+        </div>
+        <div class="clue">
+          <div class="of">✦ The riddle says ✦</div>
+          <p id="clueText">—</p>
+        </div>
+        <div class="slots" id="slots" aria-label="Your word"></div>
+        <div class="message" id="message" role="status" aria-live="polite"></div>
+        <div class="rack" id="rack" aria-label="Letter tiles"></div>
+        <div class="tools">
+          <button class="tool" id="hintBtn">💡 Hint <b id="hintCount"></b></button>
+          <button class="tool" id="shuffleBtn">🔀 Shuffle</button>
+          <button class="tool" id="backBtn">⌫ Undo</button>
+          <button class="tool" id="clearBtn">✖ Clear</button>
+          <button class="tool" id="potionBtn">🧪 Potion <b id="potionCount"></b></button>
+        </div>
+        <div class="keys-hint">Keyboard works too — just type the letters, Backspace to undo.</div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="overlayHost"></div>
+
+<script>
+"use strict";
+/* ============ DATA ============ */
+var CHAPTERS = [
+ { name:"Chapter I · The Whispering Woods", note:"Where the riddles are gentle and the moss is judgemental.", decoys:0 },
+ { name:"Chapter II · The Sunken Ruins", note:"Decoy letters join the rack. Trust the riddle, not the tiles.", decoys:1 },
+ { name:"Chapter III · The Ember Peaks", note:"Two decoys now, and everything here is slightly on fire.", decoys:2 },
+ { name:"Chapter IV · The Spellbound Keep", note:"The Queen's own guard. Long words. No mercy.", decoys:2 }
+];
+/* kind, palette [body, dark, accent], atk, intervalSec */
+var LEVELS = [
+ { ch:0, enemy:"Mossback Slime", epithet:"It has absorbed three dictionaries and understood none.", kind:"slime",
+   pal:["#5fd68b","#2e8f57","#d8ffd9"], atk:5, every:15,
+   story:"The path into the woods is blocked by a slime wearing a wizard's hat it definitely stole. <i>“Spell,”</i> it burbles. <i>“Or squelch.”</i>",
+   words:[["FERN","A shade-loving plant with feathery fronds"],["MOSS","A soft green carpet on old stones"],["ACORN","An oak tree, still in waiting"],["WILLOW","The tree that weeps beside the river"]] },
+ { ch:0, enemy:"Bramble Imp", epithet:"Small, thorny, and furious about it.", kind:"goblin",
+   pal:["#a8d94e","#5c8a24","#ffe28a"], atk:6, every:14,
+   story:"Something giggles from the brambles and steals your left boot. The imp will trade it back — <i>for correct spelling only.</i>",
+   words:[["THORN","A rose's little dagger"],["BRANCH","The arm of a tree"],["FOREST","Where the trees gather thick"],["FIREFLY","A tiny lantern with wings"]] },
+ { ch:0, enemy:"The Elder Treant", epithet:"Boss of the Woods · Guards the Ember Sigil", kind:"golem", boss:true,
+   pal:["#8a6b45","#54401f","#9fe870"], atk:8, every:14,
+   story:"The oldest tree in the forest opens one eye. <i>“Little speller,”</i> it rumbles, <i>“prove the young still know the old words.”</i>",
+   words:[["ROOTS","They drink deep underground"],["CANOPY","The forest's leafy roof"],["SAPLING","A young tree, full of plans"],["ANCIENT","Older than the oldest story"],["MOONLIGHT","Silver light, after dark"]] },
+ { ch:1, enemy:"Drowned Wraith", epithet:"It remembers being a librarian. It is still shushing people.", kind:"wraith",
+   pal:["#7cc7ff","#33649e","#e6f6ff"], atk:7, every:13,
+   story:"Floodwater fills the old library, and something pale drifts between the shelves, guarding the dry pages with its whole afterlife.",
+   words:[["TIDE","The sea, breathing in and out"],["PEARL","A grain of sand that got promoted"],["CORAL","A reef built by tiny architects"],["LAGOON","Calm water, ringed by land"]] },
+ { ch:1, enemy:"Rune Spider", epithet:"Eight legs, eight eyes, zero patience for typos.", kind:"spider",
+   pal:["#b388ff","#5e3aa8","#ffd1f2"], atk:8, every:13,
+   story:"Its web is strung with glowing runes — every strand a sentence, every sentence a trap. <i>Read carefully. Spell faster.</i>",
+   words:[["RUNE","A letter with old magic in it"],["CIPHER","A code that keeps secrets"],["TEMPLE","A house built for gods"],["TREASURE","What every map promises"]] },
+ { ch:1, enemy:"Stone Guardian", epithet:"Boss of the Ruins · Guards the Aegis Shield", kind:"golem", boss:true,
+   pal:["#9fb4c7","#54687c","#7cc7ff"], atk:10, every:13,
+   story:"The statue at the sanctum door stands up. Nobody told it statues could do that. <i>“None pass,”</i> it grinds, <i>“unspelled.”</i>",
+   words:[["RELIC","An old thing, kept sacred"],["MARBLE","Stone that dreams of statues"],["PILLAR","It holds the roof up"],["SANCTUM","The holiest, quietest room"],["GUARDIAN","One who watches and protects"]] },
+ { ch:2, enemy:"Cinder Imp", epithet:"The Bramble Imp's cousin. Worse in every way.", kind:"goblin",
+   pal:["#ff9a5c","#b34d1e","#ffe28a"], atk:9, every:12,
+   story:"“You beat my cousin with <i>vocabulary</i>,” the imp snarls, juggling embers. “Let's see you do it while everything's burning.”",
+   words:[["EMBER","A coal that refuses to die"],["SMOKE","Fire's grey ghost"],["VOLCANO","A mountain with a temper"],["WILDFIRE","Flame that runs where it wants"]] },
+ { ch:2, enemy:"Ashen Owl", epithet:"It has seen the end of the world. It was fine.", kind:"owl",
+   pal:["#c9b8a8","#6e5a48","#ffb35c"], atk:10, every:12,
+   story:"The owl perches on a burnt signpost and asks riddles in the voice of your old schoolteacher. <i>There is no escape from spelling.</i>",
+   words:[["FLAME","The bright part of the fire"],["CINDER","What the fire leaves behind"],["INFERNO","A fire beyond all taming"],["PHOENIX","The bird that burns and returns"]] },
+ { ch:2, enemy:"Magma Golem", epithet:"Boss of the Peaks · Guards the Oracle Eye", kind:"golem", boss:true,
+   pal:["#ff7a59","#8f2d18","#ffd970"], atk:12, every:12,
+   story:"The mountain itself stands up, dripping. It does not speak. It simply points at you, then at the ground, <i>then cracks its knuckles like boulders.</i>",
+   words:[["MAGMA","Melted rock, still underground"],["BASALT","Dark stone born of lava"],["FURNACE","A fire kept in a box of iron"],["ERUPTION","When the mountain shouts"],["OBSIDIAN","Volcanic glass, black as night"]] },
+ { ch:3, enemy:"Velvet Wraith", epithet:"The Queen's handmaiden. Impeccable manners, lethal riddles.", kind:"wraith",
+   pal:["#e58fd0","#7d3370","#ffe3f6"], atk:11, every:11,
+   story:"Inside the keep at last. The Wraith curtsies. <i>“Her Majesty insists on proper spelling,”</i> she sighs. <i>“Do try not to bleed on the carpet.”</i>",
+   words:[["VELVET","Cloth as soft as a whisper"],["MIRROR","It shows you, backwards"],["ENCHANT","To wrap something in magic"],["MIDNIGHT","The middle of the night"]] },
+ { ch:3, enemy:"Crowned Arachnid", epithet:"It ate the last king. It kept the crown. Fair enough.", kind:"spider",
+   pal:["#ffd970","#9a7414","#ff8fa3"], atk:12, every:11,
+   story:"The throne room is webbed floor to ceiling, and in the middle sits the reason the throne is empty — <i>wearing the crown at a jaunty angle.</i>",
+   words:[["CROWN","A hat that means ruling"],["THRONE","The chair nobody sits in safely"],["SCEPTER","A ruler's ornamental staff"],["KINGDOM","All the land a crown commands"]] },
+ { ch:3, enemy:"Vexalia, Dragon Queen", epithet:"Final Boss · She wrote every riddle in this keep", kind:"dragon", boss:true,
+   pal:["#ff6b81","#8f2440","#ffd970"], atk:14, every:10,
+   story:"Vexalia uncoils from her hoard of stolen dictionaries. <i>“Four chapters, little speller,”</i> she purrs. <i>“Now spell like you mean it — or join the collection.”</i>",
+   words:[["HOARD","A dragon's treasure pile"],["DRAGON","Wings, fire, and opinions"],["WYVERN","A dragon's two-legged cousin"],["SORCERESS","A woman who works powerful magic"],["SPELLBOUND","Held fast by enchantment — like this keep"]] }
+];
+var RELICS = [
+ { icon:"🔥", name:"Ember Sigil", need:3, desc:"Every word you spell deals 25% more damage.", win:"The Ember Sigil is yours — your words now burn 25% hotter." },
+ { icon:"🛡️", name:"Aegis Shield", need:6, desc:"Every third enemy strike is blocked completely.", win:"The Aegis Shield is yours — every third enemy strike will glance off it." },
+ { icon:"👁️", name:"Oracle Eye", need:9, desc:"Start every battle with 3 hints instead of 1.", win:"The Oracle Eye is yours — you now begin each battle with 3 hints." }
+];
+
+/* ============ STATE ============ */
+var state = {
+  unlocked: 1,               // levels 1..unlocked are playable
+  best: {},                  // idx -> {stars, score}
+  sound: true,
+  battle: null
+};
+function relicOwned(i){ return state.unlocked > RELICS[i].need; }
+function totalScore(){ var s=0; for(var k in state.best) s += state.best[k].score; return s; }
+function clearedCount(){ return Object.keys(state.best).length; }
+
+/* ============ SOUND ============ */
+var audioCtx = null;
+function tone(freq, dur, type, gain, delay){
+  if(!state.sound) return;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    var t = audioCtx.currentTime + (delay||0);
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || "sine"; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(gain || 0.12, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  }catch(e){}
+}
+function sfx(name){
+  if(name==="tap") tone(660,.07,"triangle",.07);
+  else if(name==="place") tone(880,.08,"triangle",.09);
+  else if(name==="undo") tone(440,.07,"triangle",.06);
+  else if(name==="wrong"){ tone(196,.22,"sawtooth",.07); tone(147,.26,"sawtooth",.06,.06); }
+  else if(name==="hit"){ tone(523,.12,"triangle",.13); tone(784,.14,"triangle",.13,.07); tone(1046,.2,"triangle",.12,.14); }
+  else if(name==="hurt"){ tone(220,.2,"sawtooth",.1); tone(165,.28,"sawtooth",.09,.08); }
+  else if(name==="block"){ tone(1175,.16,"sine",.12); tone(1568,.2,"sine",.09,.06); }
+  else if(name==="potion"){ tone(587,.14,"sine",.1); tone(880,.18,"sine",.1,.1); }
+  else if(name==="win"){ [523,659,784,1046,1318].forEach(function(f,i){ tone(f,.34,"triangle",.13,i*.13); }); }
+  else if(name==="lose"){ [392,330,262,196].forEach(function(f,i){ tone(f,.4,"triangle",.11,i*.18); }); }
+  else if(name==="unlock"){ [784,988,1175,1568].forEach(function(f,i){ tone(f,.3,"sine",.11,i*.1); }); }
+}
+
+/* ============ CREATURE ART ============ */
+function creatureSVG(level){
+  var b=level.pal[0], d=level.pal[1], a=level.pal[2], k=level.kind, s="";
+  var eye = function(x,y,r){ return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#fff"/><circle cx="'+x+'" cy="'+(y+1)+'" r="'+(r*.52)+'" fill="#1c173f"/><circle cx="'+(x+r*.3)+'" cy="'+(y-r*.3)+'" r="'+(r*.2)+'" fill="#fff"/>'; };
+  if(k==="slime"){
+    s = '<path d="M40 218 C40 130 78 66 150 66 C222 66 260 130 260 218 C260 236 240 244 150 244 C60 244 40 236 40 218Z" fill="'+b+'"/>'
+      + '<ellipse cx="105" cy="120" rx="34" ry="20" fill="#ffffff" opacity=".28" transform="rotate(-24 105 120)"/>'
+      + '<circle cx="84" cy="196" r="13" fill="'+d+'" opacity=".45"/><circle cx="222" cy="178" r="17" fill="'+d+'" opacity=".4"/><circle cx="196" cy="216" r="10" fill="'+d+'" opacity=".45"/>'
+      + '<path d="M112 78 L150 18 L196 74 C172 88 134 90 112 78Z" fill="#4a3a8f"/><ellipse cx="154" cy="80" rx="52" ry="12" fill="#382b73"/>'
+      + '<path d="M138 44 l5 11 12 1 -9 8 3 12 -11-7 -10 7 3-12 -9-8 12-1Z" fill="'+a+'"/>'
+      + eye(116,152,17)+eye(184,152,17)
+      + '<path d="M128 196 Q150 214 172 196" stroke="#1c173f" stroke-width="7" fill="none" stroke-linecap="round"/>'
+      + '<circle cx="88" cy="184" r="11" fill="#ff9db0" opacity=".75"/><circle cx="212" cy="184" r="11" fill="#ff9db0" opacity=".75"/>';
+  } else if(k==="goblin"){
+    s = '<path d="M62 118 L6 84 L44 168Z" fill="'+b+'"/><path d="M238 118 L294 84 L256 168Z" fill="'+b+'"/>'
+      + '<path d="M64 124 L30 104 L50 150Z" fill="'+d+'"/><path d="M236 124 L270 104 L250 150Z" fill="'+d+'"/>'
+      + '<ellipse cx="150" cy="158" rx="92" ry="88" fill="'+b+'"/>'
+      + '<path d="M118 82 Q132 40 156 66 Q172 34 186 78 Q150 62 118 82Z" fill="'+d+'"/>'
+      + '<path d="M92 138 L132 150 M208 138 L168 150" stroke="#1c173f" stroke-width="8" stroke-linecap="round"/>'
+      + eye(114,164,15)+eye(186,164,15)
+      + '<path d="M150 176 L140 196 Q150 202 160 196" stroke="'+d+'" stroke-width="6" fill="none" stroke-linecap="round"/>'
+      + '<path d="M104 218 Q150 246 196 218 L188 240 Q150 256 112 240Z" fill="#fff"/>'
+      + '<path d="M122 228 l7 14 7-12 M162 230 l7 12 7-14" stroke="#1c173f" stroke-width="4" fill="none"/>'
+      + '<circle cx="150" cy="96" r="9" fill="'+a+'"/>';
+  } else if(k==="spider"){
+    var legs="";
+    [[1,120],[1,156],[1,192],[1,222],[-1,120],[-1,156],[-1,192],[-1,222]].forEach(function(L,i){
+      var dir=L[0], y=L[1], kneeX=150+dir*118, kneeY=y-34, footX=150+dir*140, footY=y+44;
+      legs += '<path d="M'+(150+dir*52)+' '+y+' L'+kneeX+' '+kneeY+' L'+footX+' '+footY+'" stroke="'+d+'" stroke-width="15" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+    });
+    s = legs
+      + '<ellipse cx="150" cy="196" rx="76" ry="62" fill="'+d+'"/>'
+      + '<ellipse cx="150" cy="128" rx="62" ry="56" fill="'+b+'"/>'
+      + '<path d="M150 196 m-26 0 a26 26 0 1 1 26 26 a17 17 0 1 0 -17-17" stroke="'+a+'" stroke-width="6" fill="none" opacity=".85"/>'
+      + eye(126,122,14)+eye(174,122,14)+eye(102,102,8)+eye(198,102,8)+eye(150,96,9)
+      + '<path d="M126 158 l10 20 10-16 M154 162 l10 16 10-20" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>'
+      + (level.boss ? '<path d="M112 66 L122 34 L144 58 L158 28 L172 58 L192 36 L196 70 Q154 82 112 66Z" fill="#ffd970" stroke="#b8860b" stroke-width="3"/><circle cx="154" cy="58" r="7" fill="#ff6b81"/>' : '');
+  } else if(k==="wraith"){
+    s = '<path d="M66 246 L66 140 C66 84 104 48 150 48 C196 48 234 84 234 140 L234 246 L206 222 L182 248 L156 224 L130 248 L104 222 L84 246Z" fill="'+b+'" opacity=".94"/>'
+      + '<path d="M66 160 C34 150 22 118 34 96 C52 118 62 128 74 134Z" fill="'+d+'"/>'
+      + '<path d="M234 160 C266 150 278 118 266 96 C248 118 238 128 226 134Z" fill="'+d+'"/>'
+      + '<ellipse cx="150" cy="120" rx="56" ry="50" fill="'+a+'" opacity=".5"/>'
+      + eye(124,118,14)+eye(176,118,14)
+      + '<ellipse cx="150" cy="162" rx="13" ry="19" fill="#1c173f"/>'
+      + '<circle cx="98" cy="148" r="10" fill="#ff9db0" opacity=".65"/><circle cx="202" cy="148" r="10" fill="#ff9db0" opacity=".65"/>'
+      + '<path d="M118 66 Q150 44 182 66" stroke="'+a+'" stroke-width="7" fill="none" stroke-linecap="round"/>';
+  } else if(k==="owl"){
+    s = '<path d="M58 150 C30 190 36 236 66 252 C58 210 62 178 76 156Z" fill="'+d+'"/>'
+      + '<path d="M242 150 C270 190 264 236 234 252 C242 210 238 178 224 156Z" fill="'+d+'"/>'
+      + '<ellipse cx="150" cy="162" rx="88" ry="96" fill="'+b+'"/>'
+      + '<path d="M84 88 L70 44 L116 70Z" fill="'+d+'"/><path d="M216 88 L230 44 L184 70Z" fill="'+d+'"/>'
+      + '<ellipse cx="150" cy="196" rx="52" ry="52" fill="'+a+'" opacity=".45"/>'
+      + '<circle cx="114" cy="128" r="30" fill="#fff"/><circle cx="186" cy="128" r="30" fill="#fff"/>'
+      + '<circle cx="114" cy="130" r="14" fill="#1c173f"/><circle cx="186" cy="130" r="14" fill="#1c173f"/>'
+      + '<circle cx="119" cy="124" r="4.5" fill="#fff"/><circle cx="191" cy="124" r="4.5" fill="#fff"/>'
+      + '<path d="M134 158 L166 158 L150 182Z" fill="#f2a541"/>'
+      + '<path d="M112 226 q12 10 24 0 M150 238 q12 10 24 0 M126 206 q12 10 24 0" stroke="'+d+'" stroke-width="5" fill="none" stroke-linecap="round"/>'
+      + '<path d="M118 258 l-8 12 M132 260 l0 13 M172 260 l0 13 M186 258 l8 12" stroke="#f2a541" stroke-width="6" stroke-linecap="round"/>';
+  } else if(k==="dragon"){
+    s = '<path d="M84 130 C30 96 14 44 30 8 C58 52 92 70 112 78Z" fill="'+d+'"/>'
+      + '<path d="M216 130 C270 96 286 44 270 8 C242 52 208 70 188 78Z" fill="'+d+'"/>'
+      + '<path d="M88 118 C52 92 40 58 48 34 C70 66 94 80 108 86Z" fill="'+a+'" opacity=".55"/>'
+      + '<path d="M212 118 C248 92 260 58 252 34 C230 66 206 80 192 86Z" fill="'+a+'" opacity=".55"/>'
+      + '<path d="M104 76 C88 44 92 22 108 6 C116 34 124 54 132 66Z" fill="#f6ecd4"/>'
+      + '<path d="M196 76 C212 44 208 22 192 6 C184 34 176 54 168 66Z" fill="#f6ecd4"/>'
+      + '<ellipse cx="150" cy="150" rx="82" ry="92" fill="'+b+'"/>'
+      + '<ellipse cx="150" cy="196" rx="54" ry="42" fill="'+a+'" opacity=".75"/>'
+      + '<circle cx="128" cy="188" r="6" fill="'+d+'"/><circle cx="172" cy="188" r="6" fill="'+d+'"/>'
+      + '<path d="M96 120 L136 132 M204 120 L164 132" stroke="#1c173f" stroke-width="8" stroke-linecap="round"/>'
+      + '<ellipse cx="116" cy="142" rx="15" ry="17" fill="#ffe28a"/><ellipse cx="184" cy="142" rx="15" ry="17" fill="#ffe28a"/>'
+      + '<ellipse cx="116" cy="142" rx="5" ry="13" fill="#1c173f"/><ellipse cx="184" cy="142" rx="5" ry="13" fill="#1c173f"/>'
+      + '<path d="M104 224 Q150 246 196 224" stroke="#1c173f" stroke-width="7" fill="none" stroke-linecap="round"/>'
+      + '<path d="M120 232 l7 16 8-14 M166 234 l7 14 8-16" fill="#fff"/>'
+      + '<path d="M118 60 L128 30 L146 52 L156 24 L168 52 L184 32 L188 62 Q152 72 118 60Z" fill="#ffd970" stroke="#b8860b" stroke-width="3"/>'
+      + '<circle cx="156" cy="50" r="7" fill="#7cc7ff"/>';
+  } else { /* golem */
+    s = '<path d="M58 252 L70 150 L46 128 L84 96 L96 60 L150 40 L206 60 L218 96 L256 128 L232 150 L244 252Z" fill="'+b+'"/>'
+      + '<path d="M96 60 L150 40 L206 60 L196 108 L150 92 L106 108Z" fill="'+d+'" opacity=".55"/>'
+      + '<path d="M70 150 L120 168 L104 252 L58 252Z" fill="'+d+'" opacity=".4"/>'
+      + '<path d="M232 150 L186 172 L202 252 L244 252Z" fill="'+d+'" opacity=".4"/>'
+      + '<path d="M150 92 L142 140 L162 176 L148 226" stroke="'+a+'" stroke-width="6" fill="none" opacity=".9" stroke-linecap="round"/>'
+      + '<path d="M104 130 L136 140 M196 130 L164 140" stroke="#1c173f" stroke-width="9" stroke-linecap="round"/>'
+      + '<circle cx="120" cy="152" r="11" fill="'+a+'"/><circle cx="180" cy="152" r="11" fill="'+a+'"/>'
+      + '<circle cx="120" cy="152" r="11" fill="none" stroke="'+a+'" stroke-width="4" opacity=".5"/><circle cx="180" cy="152" r="11" fill="none" stroke="'+a+'" stroke-width="4" opacity=".5"/>'
+      + '<path d="M112 206 L188 206 L180 228 L120 228Z" fill="#1c173f"/>'
+      + '<path d="M128 206 l6 14 7-14 M158 206 l6 14 7-14" fill="#fff"/>'
+      + '<circle cx="150" cy="66" r="10" fill="'+a+'"/>';
+  }
+  return '<svg viewBox="0 0 300 285" role="img" aria-label="'+level.enemy+'">'+s+'</svg>';
+}
+
+/* ============ HELPERS ============ */
+function $(id){ return document.getElementById(id); }
+function shuffle(arr){
+  var a = arr.slice();
+  for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function starsHTML(n){
+  var out="";
+  for(var i=1;i<=3;i++) out += '<span class="'+(i<=n?"":"off")+'">★</span>';
+  return out;
+}
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+/* motes */
+(function(){
+  var host = $("motes"), html="";
+  for(var i=0;i<26;i++){
+    var size = 4 + Math.random()*9;
+    html += '<span class="mote" style="left:'+(Math.random()*100)+'%;bottom:-20px;width:'+size+'px;height:'+size+'px;animation-duration:'+(14+Math.random()*22)+'s;animation-delay:-'+(Math.random()*24)+'s"></span>';
+  }
+  host.innerHTML = html;
+})();
+
+/* ============ HOME RENDER ============ */
+function renderHome(){
+  $("topScore").textContent = "⭐ " + totalScore().toLocaleString();
+  $("topProgress").textContent = "🗺️ " + clearedCount() + " / 12";
+  var next = Math.min(state.unlocked, 12);
+  var allDone = clearedCount() === 12;
+  $("continueBtn").innerHTML = allDone ? "👑 Replay the Dragon Queen"
+    : (clearedCount()===0 ? "⚔️ Begin the quest" : "⚔️ Continue — Level " + next + ": " + LEVELS[next-1].enemy);
+
+  var map = "";
+  CHAPTERS.forEach(function(ch, ci){
+    map += '<div class="chapter"><div class="chapter-head"><h3>'+ch.name+'</h3><span>'+ch.note+'</span></div><div class="levels">';
+    LEVELS.forEach(function(lv, i){
+      if(lv.ch !== ci) return;
+      var num = i+1, locked = num > state.unlocked, best = state.best[i];
+      map += '<button class="level'+(locked?" locked":"")+(best?" done":"")+(lv.boss?" boss":"")+'" data-level="'+i+'" '+(locked?"disabled":"")+' aria-label="Level '+num+': '+lv.enemy+(locked?", locked":"")+'">'
+        + '<span class="stars">'+(best?starsHTML(best.stars):"")+'</span>'
+        + '<span class="num">LEVEL '+num+(lv.boss?" · BOSS":"")+'</span>'
+        + '<div class="enemy">'+(locked?"🔒 ":lv.boss?"👑 ":"")+lv.enemy+'</div>'
+        + '<div class="meta">'+lv.words.length+' riddle-words · strikes for '+lv.atk+' every '+lv.every+'s</div>'
+        + (locked ? '<span class="locktag">WIN LEVEL '+(num-1)+' TO UNLOCK</span>'
+                  : best ? '<span class="locktag donetag">✓ BEST '+best.score.toLocaleString()+' · REPLAY</span>'
+                  : '<span class="locktag" style="color:var(--gold2);border-color:var(--line)">▶ PLAY</span>')
+        + '</button>';
+    });
+    map += '</div></div>';
+  });
+  $("map").innerHTML = map;
+  Array.prototype.forEach.call(document.querySelectorAll(".level:not(:disabled)"), function(btn){
+    btn.addEventListener("click", function(){ sfx("tap"); showBrief(parseInt(btn.getAttribute("data-level"),10)); });
+  });
+
+  $("relics").innerHTML = RELICS.map(function(r,i){
+    var owned = relicOwned(i);
+    return '<div class="relic'+(owned?"":" locked")+'"><div class="gem">'+(owned?r.icon:"🔒")+'</div>'
+      + '<div><h4>'+r.name+'</h4><p>'+r.desc+'</p></div>'
+      + '<span class="state">'+(owned?"✓ YOURS":"BEAT LEVEL "+r.need)+'</span></div>';
+  }).join("");
+
+  var rows = Object.keys(state.best).map(function(k){ return {i:+k, s:state.best[k]}; })
+    .sort(function(a,b){ return b.s.score - a.s.score; });
+  $("hall").innerHTML = rows.length ? rows.map(function(r, rank){
+      return '<div class="hall-row"><span>'+(rank===0?"🥇":rank===1?"🥈":rank===2?"🥉":"✦")+' <b>L'+(r.i+1)+'</b> '+LEVELS[r.i].enemy+'</span>'
+        + '<span style="color:var(--gold)">'+starsHTML(r.s.stars)+' <b style="color:var(--gold2)">'+r.s.score.toLocaleString()+'</b></span></div>';
+    }).join("")
+    : '<p class="empty">No victories carved yet. Win your first battle and your name goes here — with the score to prove it.</p>';
+}
+
+/* ============ OVERLAYS ============ */
+function openSheet(html){
+  $("overlayHost").innerHTML = '<div class="overlay" id="overlay"><div class="sheet" role="dialog" aria-modal="true">'+html+'</div></div>';
+  var first = $("overlayHost").querySelector(".btn-gold, button");
+  if(first) first.focus();
+}
+function closeSheet(){ $("overlayHost").innerHTML = ""; }
+
+function showHow(){
+  openSheet(
+    '<div class="kicker">How to play</div><h2>Spell to strike</h2>'
+    + '<ol class="howto">'
+    + '<li>Read the <b>riddle</b>, then tap the gold letter tiles to spell the answer. The word checks itself the moment the last letter lands.</li>'
+    + '<li>Every correct word <b>strikes the enemy</b> — longer words and 🔥 combos hit harder. Spell fast for a speed bonus.</li>'
+    + '<li>The enemy strikes back on its <b>countdown bar</b>. Wrong words reset your combo and hurry the next strike along.</li>'
+    + '<li>You get <b>hints</b> (a correct letter, placed for you) and one <b>🧪 potion</b> per battle. Use them like you mean it.</li>'
+    + '<li>Later chapters sneak <b>decoy letters</b> into the rack. The first three chapter bosses drop <b>relics</b> that power up every battle after.</li>'
+    + '<li>Clear all 12 levels and face <b>Vexalia, the Dragon Queen</b>. Replay cleared levels to earn 3 stars everywhere.</li>'
+    + '</ol>'
+    + '<div class="cta-row"><button class="btn btn-gold" id="howClose">Got it — to the quest</button></div>');
+  $("howClose").addEventListener("click", function(){ sfx("tap"); closeSheet(); });
+}
+
+function showBrief(idx){
+  var lv = LEVELS[idx];
+  openSheet(
+    '<div class="kicker">Level '+(idx+1)+' · '+CHAPTERS[lv.ch].name.split("·")[1].trim()+'</div>'
+    + '<div class="creature-mini">'+creatureSVG(lv)+'</div>'
+    + '<h2>'+lv.enemy+'</h2>'
+    + '<p class="story">'+lv.story+'</p>'
+    + '<div class="result-grid">'
+    + '<div><b>'+lv.words.length+'</b><span>Riddle-words</span></div>'
+    + '<div><b>'+lv.atk+' dmg</b><span>Per strike</span></div>'
+    + '<div><b>'+lv.every+'s</b><span>Strike timer</span></div>'
+    + '</div>'
+    + ([2,5,8].indexOf(idx)>-1 && !relicOwned([2,5,8].indexOf(idx))
+        ? '<p class="unlock-note">'+RELICS[[2,5,8].indexOf(idx)].icon+' Win to claim the <b>'+RELICS[[2,5,8].indexOf(idx)].name+'</b> — '+RELICS[[2,5,8].indexOf(idx)].desc+'</p>' : '')
+    + '<div class="cta-row"><button class="btn btn-gold" id="briefGo">⚔️ Begin battle</button>'
+    + '<button class="btn btn-ghost" id="briefBack">← Map</button></div>');
+  $("briefGo").addEventListener("click", function(){ closeSheet(); startBattle(idx); });
+  $("briefBack").addEventListener("click", function(){ sfx("tap"); closeSheet(); });
+}
+
+/* ============ BATTLE ============ */
+function startBattle(idx){
+  var lv = LEVELS[idx];
+  var foeHp = 0;
+  lv.words.forEach(function(w){ foeHp += w[0].length * 8; });
+  foeHp = Math.round(foeHp * 0.94);
+  state.battle = {
+    idx: idx, lv: lv, wordIdx: 0,
+    foeHp: foeHp, foeMax: foeHp, youHp: 100,
+    combo: 0, bestCombo: 0, score: 0,
+    hints: relicOwned(2) ? 3 : 1, hintsUsed: 0, potions: 1,
+    strikes: 0, clock: lv.every, paused: false, over: false, locked: false,
+    tiles: [], picked: [], wordStartedAt: Date.now(), timer: null
+  };
+  $("screenHome").classList.add("hidden");
+  $("screenBattle").classList.remove("hidden");
+  $("battleTitle").textContent = "Level " + (idx+1) + " · " + CHAPTERS[lv.ch].name.split("·")[1].trim();
+  $("enemyName").textContent = lv.enemy;
+  $("enemyEpithet").textContent = lv.epithet;
+  $("creature").className = "creature";
+  $("creature").innerHTML = creatureSVG(lv);
+  $("pauseBtn").textContent = "⏸ Pause";
+  window.scrollTo({top:0, behavior:"smooth"});
+  setupWord();
+  renderBattle();
+  setMessage("Spell the riddle-word to strike!", "");
+  var b = state.battle;
+  b.timer = setInterval(tick, 100);
+  sfx("tap");
+}
+
+function currentWord(){ var b=state.battle; return b.lv.words[b.wordIdx][0]; }
+
+function setupWord(){
+  var b = state.battle, word = currentWord();
+  var letters = word.split("");
+  var decoyCount = CHAPTERS[b.lv.ch].decoys + (b.idx===11 ? 1 : 0);
+  var pool = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  for(var i=0;i<decoyCount;i++){
+    var c;
+    do { c = pool[Math.floor(Math.random()*26)]; } while(letters.indexOf(c) > -1);
+    letters.push(c);
+  }
+  var rack;
+  do { rack = shuffle(letters); } while(rack.join("").indexOf(word) === 0 && letters.length === word.length);
+  b.tiles = rack.map(function(ch, i){ return { id:i, ch:ch, used:false }; });
+  b.picked = [];
+  b.wordStartedAt = Date.now();
+  b.locked = false;
+  $("clueText").textContent = "“" + b.lv.words[b.wordIdx][1] + "”";
+}
+
+function renderBattle(slotClass){
+  var b = state.battle; if(!b) return;
+  $("foeHpFill").style.width = Math.max(0, b.foeHp / b.foeMax * 100) + "%";
+  $("foeHpText").textContent = Math.max(0,b.foeHp) + " / " + b.foeMax;
+  $("youHpFill").style.width = Math.max(0, b.youHp) + "%";
+  $("youHpText").textContent = Math.max(0, b.youHp);
+  $("wordStat").innerHTML = "Word <b>" + Math.min(b.wordIdx+1, b.lv.words.length) + " / " + b.lv.words.length + "</b>";
+  $("comboStat").innerHTML = "🔥 Combo <b>×" + b.combo + "</b>";
+  $("scoreStat").innerHTML = "Score <b>" + b.score.toLocaleString() + "</b>";
+  $("hintCount").textContent = "×" + b.hints;
+  $("hintBtn").disabled = b.hints <= 0 || b.over || b.locked;
+  $("potionCount").textContent = "×" + b.potions;
+  $("potionBtn").disabled = b.potions <= 0 || b.youHp >= 100 || b.over;
+  $("attackLabel").textContent = "⚔️ " + b.lv.enemy.split(",")[0] + " strikes for " + b.lv.atk + " in…";
+  $("attackSecs").textContent = Math.ceil(Math.max(0,b.clock)) + "s";
+  $("clockFill").style.width = Math.max(0, b.clock / b.lv.every * 100) + "%";
+
+  var word = currentWord(), slots = "";
+  for(var i=0;i<word.length;i++){
+    var picked = b.picked[i];
+    slots += '<div class="slot'+(picked ? " filled" : "")+(slotClass ? " "+slotClass : "")+'">'+(picked ? picked.ch : "")+'</div>';
+  }
+  $("slots").innerHTML = slots;
+  $("rack").innerHTML = b.tiles.map(function(t){
+    return '<button class="tile'+(t.used?" used":"")+'" data-tile="'+t.id+'" '+(t.used||b.locked||b.over?"disabled":"")+' aria-label="Letter '+t.ch+'">'+t.ch+'</button>';
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll(".tile"), function(el){
+    el.addEventListener("click", function(){ pickTile(parseInt(el.getAttribute("data-tile"),10)); });
+  });
+}
+
+function setMessage(text, cls){
+  var m = $("message");
+  m.textContent = text;
+  m.className = "message" + (cls ? " " + cls : "");
+}
+
+function dmgPop(text, cls){
+  var pop = document.createElement("div");
+  pop.className = "dmgpop" + (cls ? " " + cls : "");
+  pop.textContent = text;
+  $("stage").appendChild(pop);
+  setTimeout(function(){ if(pop.parentNode) pop.parentNode.removeChild(pop); }, 1050);
+}
+
+function pickTile(id){
+  var b = state.battle;
+  if(!b || b.over || b.locked || b.paused) return;
+  var tile = b.tiles[id];
+  if(!tile || tile.used || b.picked.length >= currentWord().length) return;
+  tile.used = true;
+  b.picked.push(tile);
+  sfx("place");
+  renderBattle();
+  if(b.picked.length === currentWord().length) checkWord();
+}
+
+function unpick(){
+  var b = state.battle;
+  if(!b || b.over || b.locked || b.paused || !b.picked.length) return;
+  b.picked.pop().used = false;
+  sfx("undo");
+  renderBattle();
+}
+function clearPicked(){
+  var b = state.battle;
+  if(!b || b.over || b.locked || b.paused) return;
+  b.picked.forEach(function(t){ t.used = false; });
+  b.picked = [];
+  sfx("undo");
+  renderBattle();
+}
+
+function checkWord(){
+  var b = state.battle, word = currentWord();
+  var guess = b.picked.map(function(t){ return t.ch; }).join("");
+  b.locked = true;
+  if(guess === word){
+    var secs = (Date.now() - b.wordStartedAt) / 1000;
+    b.combo++; b.bestCombo = Math.max(b.bestCombo, b.combo);
+    var dmg = word.length * 8 + (b.combo - 1) * 4 + (secs < 8 ? 10 : secs < 15 ? 5 : 0);
+    if(relicOwned(0)) dmg = Math.round(dmg * 1.25);
+    b.foeHp -= dmg;
+    b.score += dmg + word.length * 5;
+    renderBattle("right");
+    $("creature").classList.remove("hit"); void $("creature").offsetWidth;
+    $("creature").classList.add("hit");
+    dmgPop("−" + dmg + (b.combo > 1 ? "  🔥×" + b.combo : ""));
+    setMessage("“" + word + "” — a clean strike!" + (secs < 8 ? " Lightning fast!" : ""), "good");
+    sfx("hit");
+    setTimeout(function(){
+      if(b.over) return;
+      if(b.foeHp <= 0 || b.wordIdx >= b.lv.words.length - 1){ winBattle(); return; }
+      b.wordIdx++;
+      setupWord(); renderBattle();
+      setMessage("Next riddle — keep the combo burning.", "");
+    }, 950);
+  } else {
+    b.combo = 0;
+    b.clock = Math.max(1.2, b.clock - 2);
+    renderBattle("wrong");
+    setMessage("“" + guess + "” fizzles. The riddle holds — try again!", "bad");
+    sfx("wrong");
+    setTimeout(function(){
+      if(b.over) return;
+      b.picked.forEach(function(t){ t.used = false; });
+      b.picked = []; b.locked = false;
+      renderBattle();
+    }, 750);
+  }
+}
+
+function useHint(){
+  var b = state.battle;
+  if(!b || b.over || b.locked || b.paused || b.hints <= 0) return;
+  var word = currentWord();
+  /* if the current picks are a wrong prefix, clear them first */
+  var prefixOk = b.picked.every(function(t,i){ return t.ch === word[i]; });
+  if(!prefixOk){ b.picked.forEach(function(t){ t.used=false; }); b.picked = []; }
+  if(b.picked.length >= word.length) return;
+  var need = word[b.picked.length];
+  var tile = null;
+  for(var i=0;i<b.tiles.length;i++){ if(!b.tiles[i].used && b.tiles[i].ch === need){ tile = b.tiles[i]; break; } }
+  if(!tile) return;
+  b.hints--; b.hintsUsed++;
+  b.score = Math.max(0, b.score - 15);
+  tile.used = true; b.picked.push(tile);
+  setMessage("The Oracle whispers: “" + need + "” goes next. (−15 score)", "");
+  sfx("potion");
+  renderBattle();
+  if(b.picked.length === word.length) checkWord();
+}
+
+function tick(){
+  var b = state.battle;
+  if(!b || b.over || b.paused) return;
+  b.clock -= 0.1;
+  if(b.clock <= 0){
+    b.clock = b.lv.every;
+    b.strikes++;
+    if(relicOwned(1) && b.strikes % 3 === 0){
+      dmgPop("🛡️ BLOCKED", "block");
+      setMessage("The Aegis Shield turns the strike aside!", "good");
+      sfx("block");
+    } else {
+      b.youHp -= b.lv.atk;
+      b.combo = 0;
+      dmgPop("−" + b.lv.atk + " HP", "hurt");
+      setMessage(b.lv.enemy.split(",")[0] + " strikes for " + b.lv.atk + "! Spell faster, speller.", "bad");
+      sfx("hurt");
+      if(b.youHp <= 0){ b.youHp = 0; renderBattle(); loseBattle(); return; }
+    }
+  }
+  /* light-touch clock update without rebuilding tiles */
+  $("attackSecs").textContent = Math.ceil(Math.max(0,b.clock)) + "s";
+  $("clockFill").style.width = Math.max(0, b.clock / b.lv.every * 100) + "%";
+  $("youHpFill").style.width = Math.max(0, b.youHp) + "%";
+  $("youHpText").textContent = Math.max(0, b.youHp);
+  $("comboStat").innerHTML = "🔥 Combo <b>×" + b.combo + "</b>";
+}
+
+function endBattleCleanup(){
+  var b = state.battle;
+  if(b && b.timer) clearInterval(b.timer);
+}
+
+function winBattle(){
+  var b = state.battle;
+  b.over = true; b.foeHp = 0;
+  endBattleCleanup();
+  $("creature").classList.add("defeated");
+  var remaining = b.lv.words.length - 1 - b.wordIdx;
+  var bonus = remaining * 25 + b.youHp * 2;
+  b.score += bonus;
+  renderBattle();
+  sfx("win");
+
+  var stars = (b.youHp >= 65 && b.hintsUsed === 0) ? 3 : (b.youHp >= 35 ? 2 : 1);
+  var prevBest = state.best[b.idx];
+  var isNewBest = !prevBest || b.score > prevBest.score;
+  if(isNewBest) state.best[b.idx] = { stars: Math.max(stars, prevBest ? prevBest.stars : 0), score: b.score };
+  else if(stars > prevBest.stars) state.best[b.idx].stars = stars;
+
+  var wasLocked = state.unlocked === b.idx + 1;
+  if(state.unlocked < 12 && b.idx + 2 > state.unlocked) state.unlocked = b.idx + 2;
+  if(state.unlocked > 12) state.unlocked = 12;
+
+  var relicIdx = [2,5,8].indexOf(b.idx);
+  var gotRelic = relicIdx > -1 && wasLocked;
+  var finalWin = b.idx === 11;
+  if(gotRelic) setTimeout(function(){ sfx("unlock"); }, 650);
+
+  setTimeout(function(){
+    openSheet(
+      '<div class="kicker">'+(finalWin ? "👑 The keep is yours" : "Victory · Level "+(b.idx+1)+" cleared")+'</div>'
+      + '<h2>'+(finalWin ? "Vexalia yields!" : b.lv.enemy.split(",")[0] + " is defeated!")+'</h2>'
+      + '<div class="bigstars">'+starsHTML(stars)+'</div>'
+      + '<p class="story">'+(finalWin
+          ? "The Dragon Queen bows her great head. <i>“Spellbound no longer,”</i> she admits. <i>“The keep, the hoard, and every dictionary in it — yours, little speller.”</i> <b>You finished the whole campaign!</b>"
+          : (wasLocked && b.idx < 11 ? "Level "+(b.idx+2)+" — <b>"+LEVELS[b.idx+1].enemy+"</b> — is now unlocked on the map." : "A fine rematch. The map remembers your best."))
+      + '</p>'
+      + (gotRelic ? '<p class="unlock-note">'+RELICS[relicIdx].icon+' <b>Relic claimed:</b> '+RELICS[relicIdx].win+'</p>' : '')
+      + '<div class="result-grid">'
+      + '<div><b>'+b.score.toLocaleString()+'</b><span>Score'+(isNewBest?" · best!":"")+'</span></div>'
+      + '<div><b>🔥 ×'+b.bestCombo+'</b><span>Best combo</span></div>'
+      + '<div><b>'+b.youHp+' HP</b><span>Health left</span></div>'
+      + '</div>'
+      + '<div class="cta-row">'
+      + (b.idx < 11 ? '<button class="btn btn-gold" id="winNext">⚔️ Level '+(b.idx+2)+': '+LEVELS[b.idx+1].enemy+'</button>' : '<button class="btn btn-gold" id="winNext">🗺️ Back to the map</button>')
+      + '<button class="btn btn-ghost" id="winReplay">↻ Replay</button>'
+      + '<button class="btn btn-ghost" id="winMap">Map</button>'
+      + '</div>');
+    $("winNext").addEventListener("click", function(){
+      closeSheet();
+      if(b.idx < 11) showBrief(b.idx + 1); else goHome();
+    });
+    $("winReplay").addEventListener("click", function(){ closeSheet(); startBattle(b.idx); });
+    $("winMap").addEventListener("click", function(){ closeSheet(); goHome(); });
+    renderHome();
+  }, 1050);
+}
+
+function loseBattle(){
+  var b = state.battle;
+  b.over = true;
+  endBattleCleanup();
+  sfx("lose");
+  setTimeout(function(){
+    openSheet(
+      '<div class="kicker">Defeated · Level '+(b.idx+1)+'</div>'
+      + '<div class="creature-mini">'+creatureSVG(b.lv)+'</div>'
+      + '<h2>'+b.lv.enemy.split(",")[0]+' prevails… this time</h2>'
+      + '<p class="story">You reached word <b>'+(b.wordIdx+1)+' of '+b.lv.words.length+'</b> with a best combo of <b>🔥 ×'+b.bestCombo+'</b>. '
+      + 'No ads to watch, no energy to buy — just dust off the dictionary and go again.</p>'
+      + '<div class="cta-row"><button class="btn btn-gold" id="loseRetry">↻ Try again</button>'
+      + '<button class="btn btn-ghost" id="loseMap">← Map</button></div>');
+    $("loseRetry").addEventListener("click", function(){ closeSheet(); startBattle(b.idx); });
+    $("loseMap").addEventListener("click", function(){ closeSheet(); goHome(); });
+  }, 700);
+}
+
+function goHome(){
+  endBattleCleanup();
+  state.battle = null;
+  $("screenBattle").classList.add("hidden");
+  $("screenHome").classList.remove("hidden");
+  renderHome();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+/* ============ WIRING ============ */
+$("continueBtn").addEventListener("click", function(){
+  sfx("tap");
+  showBrief(clearedCount() === 12 ? 11 : Math.min(state.unlocked, 12) - 1);
+});
+$("howBtn").addEventListener("click", function(){ sfx("tap"); showHow(); });
+$("soundBtn").addEventListener("click", function(){
+  state.sound = !state.sound;
+  $("soundBtn").textContent = state.sound ? "🔊" : "🔇";
+  $("soundBtn").setAttribute("aria-label", state.sound ? "Turn sound off" : "Turn sound on");
+  if(state.sound) sfx("tap");
+});
+$("quitBtn").addEventListener("click", function(){ sfx("tap"); goHome(); });
+$("pauseBtn").addEventListener("click", function(){
+  var b = state.battle; if(!b || b.over) return;
+  b.paused = !b.paused;
+  $("pauseBtn").textContent = b.paused ? "▶ Resume" : "⏸ Pause";
+  setMessage(b.paused ? "Paused. The enemy waits, tapping a claw." : "Back to it, speller!", "");
+  sfx("tap");
+});
+$("hintBtn").addEventListener("click", useHint);
+$("backBtn").addEventListener("click", unpick);
+$("clearBtn").addEventListener("click", clearPicked);
+$("shuffleBtn").addEventListener("click", function(){
+  var b = state.battle;
+  if(!b || b.over || b.locked || b.paused) return;
+  var free = b.tiles.filter(function(t){ return !t.used; });
+  var order = shuffle(free);
+  var k = 0;
+  b.tiles = b.tiles.map(function(t){ return t.used ? t : order[k++]; });
+  b.tiles.forEach(function(t,i){ t.id = i; });
+  sfx("tap");
+  renderBattle();
+});
+$("potionBtn").addEventListener("click", function(){
+  var b = state.battle;
+  if(!b || b.over || b.paused || b.potions <= 0 || b.youHp >= 100) return;
+  b.potions--;
+  var healed = Math.min(30, 100 - b.youHp);
+  b.youHp += healed;
+  dmgPop("+" + healed + " HP", "block");
+  setMessage("🧪 Potion down. +" + healed + " HP — back in the fight!", "good");
+  sfx("potion");
+  renderBattle();
+});
+document.addEventListener("keydown", function(e){
+  var b = state.battle;
+  if(!b || b.over || b.paused || $("overlayHost").innerHTML) return;
+  if(e.key === "Backspace"){ e.preventDefault(); unpick(); return; }
+  if(/^[a-zA-Z]$/.test(e.key)){
+    var ch = e.key.toUpperCase();
+    for(var i=0;i<b.tiles.length;i++){
+      if(!b.tiles[i].used && b.tiles[i].ch === ch){ pickTile(b.tiles[i].id); break; }
+    }
+  }
+});
+document.addEventListener("visibilitychange", function(){
+  var b = state.battle;
+  if(b && !b.over && document.hidden && !b.paused){
+    b.paused = true;
+    $("pauseBtn").textContent = "▶ Resume";
+  }
+});
+
+renderHome();
+</script>
+</body>
+</html>

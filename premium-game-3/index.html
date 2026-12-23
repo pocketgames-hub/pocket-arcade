@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Emberkeep — Premium</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#14100d;--panel:#211a14;--panel2:#2b2118;--line:#4a3826;--ink:#f3e7d3;--dim:#c9b18c;--ember:#ff8a3c;--gold:#ffc94d;--teal:#4fd8c4;--red:#ff5d5d;--purple:#b78cff}
+body{margin:0;background:radial-gradient(900px 500px at 50% -10%,#3a2413 0%,var(--bg) 60%);color:var(--ink);font-family:Outfit,system-ui,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.wrap{max-width:760px;margin:0 auto;padding:16px 14px 40px}
+h1{font-family:Cinzel,serif;font-size:clamp(38px,9vw,58px);letter-spacing:3px;margin:6px 0 0;text-align:center;background:linear-gradient(180deg,#ffe9b0,#ff8a3c 70%,#c94f12);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{text-align:center;color:var(--dim);margin:2px 0 10px;font-size:15px}
+.badge{display:inline-block;background:linear-gradient(90deg,#8a5a12,#ffc94d,#8a5a12);color:#241703;font-weight:800;font-size:12px;letter-spacing:2px;padding:4px 12px;border-radius:99px}
+.center{text-align:center}
+button{font-family:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:12px;padding:10px 14px;font-size:15px;font-weight:600;min-height:44px}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.42;cursor:default;transform:none}
+.big{display:block;width:100%;padding:15px;font-size:18px;font-weight:800;border-radius:14px;margin:10px 0}
+.primary{background:linear-gradient(180deg,#ffa04d,#e06414);color:#fff7ea;border-color:#ffb877;box-shadow:0 6px 22px rgba(255,122,40,.35)}
+.ghost{background:var(--panel)}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+.panel h2{font-family:Cinzel,serif;letter-spacing:1px;margin:0 0 10px;font-size:20px;color:var(--gold)}
+.stats{display:flex;gap:10px;margin:12px 0}
+.stat{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.stat b{display:block;font-size:22px}.stat span{font-size:12px;color:var(--dim);letter-spacing:1px;text-transform:uppercase}
+.chap{font-family:Cinzel,serif;color:var(--ember);letter-spacing:2px;margin:18px 2px 8px;font-size:15px}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.lvl{padding:14px 6px;text-align:center;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.lvl .n{font-family:Cinzel,serif;font-size:26px;font-weight:800}
+.lvl .nm{font-size:12px;color:var(--dim);min-height:28px;display:block;margin-top:2px}
+.lvl .st{color:var(--gold);letter-spacing:3px;font-size:15px}
+.lvl.locked{opacity:.45}
+.hidden{display:none!important}
+#hud{display:flex;gap:8px;align-items:stretch;margin:10px 0}
+#hud .stat{padding:7px 4px}#hud .stat b{font-size:18px}
+#hud button{flex:0 0 auto;padding:8px 12px}
+#board{width:100%;aspect-ratio:1/1;display:block;border-radius:16px;border:1px solid var(--line);touch-action:manipulation;background:#1c1712}
+#msg{min-height:24px;text-align:center;color:var(--gold);font-weight:600;margin:8px 0 2px}
+#buildbar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.tbtn{padding:9px 4px;font-size:13px;line-height:1.25}
+.tbtn b{display:block;font-size:15px}
+.tbtn .cost{color:var(--gold);font-weight:800}
+.tbtn.sel{outline:2px solid var(--ember);background:#3d2812}
+.forge-item{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.forge-item:last-child{border-bottom:none}
+.forge-item .grow{flex:1}.forge-item b{font-size:16px}
+.forge-item p{margin:2px 0;color:var(--dim);font-size:14px}
+.pips{letter-spacing:3px;color:var(--ember)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--gold)}td:last-child,th:last-child{text-align:right}
+.yes{color:var(--teal);font-weight:800}.no{color:#8d7a5f}
+.small{font-size:13px;color:var(--dim)}
+.overlay{position:fixed;inset:0;background:rgba(10,7,4,.82);display:flex;align-items:center;justify-content:center;padding:18px;z-index:20}
+.card{background:linear-gradient(180deg,#2e2216,#1f1710);border:1px solid var(--gold);border-radius:20px;padding:24px;max-width:460px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.card h2{font-family:Cinzel,serif;margin:0 0 8px;font-size:28px;color:var(--gold)}
+.card p{color:var(--dim);line-height:1.55}
+.bigstars{font-size:42px;color:var(--gold);letter-spacing:8px;margin:8px 0}
+@media(max-width:480px){#buildbar{grid-template-columns:repeat(2,1fr)}.levels{gap:8px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HOME -->
+<section id="scr-home">
+  <div class="center"><span class="badge">★ PREMIUM · NO ADS · OFFLINE</span></div>
+  <h1>EMBERKEEP</h1>
+  <p class="tag">The last fire in the valley. Hold the road, or the dark takes it.</p>
+  <div class="stats">
+    <div class="stat"><b id="h-embers">0</b><span>🔥 Embers</span></div>
+    <div class="stat"><b id="h-stars">0 / 27</b><span>★ Stars</span></div>
+    <div class="stat"><b id="h-cleared">0 / 9</b><span>Levels held</span></div>
+  </div>
+  <button class="big primary" id="btn-play">▶ &nbsp;CAMPAIGN</button>
+  <div class="row">
+    <button id="btn-forge">🔨 The Forge</button>
+    <button id="btn-how">📜 How to Play</button>
+  </div>
+  <div class="panel">
+    <h2>What Premium gets you</h2>
+    <table>
+      <tr><th></th><th>Free demo</th><th>Premium $4.99</th></tr>
+      <tr><td>Ads</td><td class="no">Between levels</td><td class="yes">None, ever</td></tr>
+      <tr><td>Campaign</td><td class="no">Chapter 1</td><td class="yes">All 9 levels, 3 chapters</td></tr>
+      <tr><td>Towers</td><td class="no">Arrow + Frost</td><td class="yes">All 4 + upgrades</td></tr>
+      <tr><td>Forge upgrades</td><td class="no">Locked</td><td class="yes">12 permanent ranks</td></tr>
+      <tr><td>Saved progress</td><td class="no">—</td><td class="yes">Saved + offline play</td></tr>
+      <tr><td>Season leaderboard</td><td class="no">View only</td><td class="yes">Compete</td></tr>
+    </table>
+    <p class="small">This preview keeps progress for the session. The paid download saves permanently and plays fully offline.</p>
+  </div>
+  <div class="panel">
+    <h2>Season Board <span class="small">(example)</span></h2>
+    <table id="board-table"></table>
+  </div>
+</section>
+
+<!-- CAMPAIGN -->
+<section id="scr-campaign" class="hidden">
+  <h1 style="font-size:34px">CAMPAIGN</h1>
+  <p class="tag">Nine roads. Three chapters. One fire.</p>
+  <div id="campaign-list"></div>
+  <button class="big ghost" data-back>← Back</button>
+</section>
+
+<!-- BRIEFING -->
+<section id="scr-brief" class="hidden">
+  <div class="panel" style="margin-top:26px">
+    <div class="center"><span class="badge" id="brief-chap">CHAPTER 1</span></div>
+    <h2 id="brief-title" style="text-align:center;font-size:26px;margin-top:12px"></h2>
+    <p id="brief-story" style="line-height:1.65;color:var(--ink)"></p>
+    <p class="small" id="brief-info"></p>
+    <button class="big primary" id="btn-start-level">🔥 Light the beacons — Begin</button>
+    <button class="big ghost" data-back-campaign>← Campaign map</button>
+  </div>
+</section>
+
+<!-- FORGE -->
+<section id="scr-forge" class="hidden">
+  <h1 style="font-size:34px">THE FORGE</h1>
+  <p class="tag">Spend embers on permanent upgrades. Balance: <b id="forge-embers" style="color:var(--gold)"></b> 🔥</p>
+  <div class="panel" id="forge-list"></div>
+  <button class="big ghost" data-back>← Back</button>
+</section>
+
+<!-- HOW -->
+<section id="scr-how" class="hidden">
+  <h1 style="font-size:34px">HOW TO PLAY</h1>
+  <div class="panel">
+    <p><b>1. Build.</b> Pick a tower below the field, then tap a stone plot to raise it. Or tap a plot first, then choose.</p>
+    <p><b>2. Hold the road.</b> Tap <b>Send Wave</b> when ready — calling a wave early pays bonus gold. Nothing that reaches the keep is free: each leak costs lives.</p>
+    <p><b>3. Upgrade.</b> Tap a built tower to upgrade it (3 levels) or sell it back.</p>
+    <p><b>Towers:</b> 🏹 Arrow — fast shots. ❄️ Frost — slows the horde. 💣 Cannon — splash damage. 🔮 Arcane — long range, heavy hits.</p>
+    <p><b>Stars</b> come from lives left standing. <b>Embers</b> from victories buy permanent Forge upgrades.</p>
+  </div>
+  <button class="big ghost" data-back>← Back</button>
+</section>
+
+<!-- GAME -->
+<section id="scr-game" class="hidden">
+  <div id="hud">
+    <div class="stat"><b id="g-gold">0</b><span>Gold</span></div>
+    <div class="stat"><b id="g-lives">0</b><span>Lives</span></div>
+    <div class="stat"><b id="g-wave">0/0</b><span>Wave</span></div>
+    <button id="btn-speed" title="Game speed">1×</button>
+    <button id="btn-sound" title="Sound">🔊</button>
+    <button id="btn-pause" title="Pause">⏸</button>
+  </div>
+  <canvas id="board" width="720" height="720"></canvas>
+  <p id="msg"></p>
+  <div id="buildbar"></div>
+  <button class="big primary" id="btn-wave">⚔️ Send Wave 1</button>
+  <button class="big ghost" id="btn-quit">Abandon level</button>
+</section>
+</div>
+
+<div id="overlay" class="overlay hidden"><div class="card" id="overlay-card"></div></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+
+/* ---------- audio ---------- */
+let AC=null,muted=false;
+function beep(f,d,type,g){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const o=AC.createOscillator(),v=AC.createGain();o.type=type||"sine";o.frequency.value=f;v.gain.setValueAtTime(g||.06,AC.currentTime);v.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+(d||.12));o.connect(v).connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.12));}catch(e){}}
+const sfx={build:()=>{beep(220,.15,"triangle",.09);setTimeout(()=>beep(330,.15,"triangle",.09),70)},
+coin:()=>beep(880,.07,"square",.025),leak:()=>beep(140,.3,"sawtooth",.09),
+horn:()=>{beep(196,.35,"sawtooth",.07);setTimeout(()=>beep(262,.4,"sawtooth",.07),160)},
+win:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.28,"triangle",.09),i*140)),
+lose:()=>[392,330,262,196].forEach((f,i)=>setTimeout(()=>beep(f,.32,"triangle",.09),i*170)),
+boom:()=>beep(90,.22,"sawtooth",.06)};
+
+/* ---------- data ---------- */
+const TOWERS={
+ arrow:{name:"Arrow",icon:"🏹",cost:50,dmg:13,rate:2.1,range:25,proj:95,color:"#ffc94d",desc:"Fast shots"},
+ frost:{name:"Frost",icon:"❄️",cost:70,dmg:5,rate:1.1,range:23,proj:80,color:"#7fe3ff",slow:.5,slowT:1.6,desc:"Slows horde"},
+ cannon:{name:"Cannon",icon:"💣",cost:100,dmg:38,rate:.55,range:24,proj:62,color:"#ff8a3c",splash:11,desc:"Splash damage"},
+ arcane:{name:"Arcane",icon:"🔮",cost:130,dmg:26,rate:.95,range:29,proj:110,color:"#b78cff",desc:"Long range, heavy"}
+};
+const ENEMIES={
+ grunt:{hp:46,speed:7.2,reward:7,dmg:1,r:2.6,color:"#9db36a",icon:"👺"},
+ runner:{hp:30,speed:12.5,reward:8,dmg:1,r:2.3,color:"#e0b34d",icon:"🐺"},
+ brute:{hp:190,speed:4.6,reward:16,dmg:3,r:3.6,color:"#c96a4d",icon:"👹"},
+ wraith:{hp:85,speed:10,reward:14,dmg:2,r:2.6,color:"#9fd8e8",icon:"👻"},
+ boss:{hp:1100,speed:3.4,reward:250,dmg:20,r:5.2,color:"#b78cff",icon:"👑"}
+};
+const PATHS=[
+ {pts:[[-6,20],[70,20],[70,50],[30,50],[30,80],[106,80]],plots:[[20,36],[45,36],[87,35],[13,65],[52,66],[87,64],[14,8],[52,93]],ground:"#241c12",road:"#4a3826",accent:"#ff8a3c"},
+ {pts:[[20,-6],[20,65],[50,65],[50,25],[80,25],[80,106]],plots:[[36,12],[65,10],[36,44],[66,45],[9,85],[36,85],[93,52],[93,86]],ground:"#14202a",road:"#33506b",accent:"#7fe3ff"},
+ {pts:[[-6,15],[85,15],[85,45],[15,45],[15,75],[106,75]],plots:[[30,30],[58,30],[50,60],[78,60],[30,90],[62,90],[8,60],[45,6]],ground:"#1e1626",road:"#43335e",accent:"#b78cff"}
+];
+const CHAPTERS=["Chapter 1 · The Ashen Vale","Chapter 2 · Frostmere","Chapter 3 · The Hollow Crown"];
+const LEVELS=[
+ {name:"First Smoke",waves:5,hp:1,gold:170,lives:20,story:"Smoke on the Ashen Vale road. The horde has smelled the keep's fire and comes to stamp it out. Raise your first towers, Keeper — the valley is watching."},
+ {name:"The Mill Road",waves:6,hp:1.35,gold:180,lives:20,story:"They burned the mill at dawn. Wolves run with them now — fast things that slip past slow towers. Frost will buy your archers time."},
+ {name:"Ashes of Brindle",waves:7,hp:1.8,gold:190,lives:20,story:"Brindle fell in a night. Its bell still rings, though no hand pulls the rope. Brutes walk the road now, big as barn doors. Cannons, Keeper. Cannons."},
+ {name:"The Frozen Ford",waves:7,hp:2.4,gold:200,lives:20,story:"North to Frostmere, where the river froze mid-scream. The horde crosses the ice in the blue dark, and wraiths drift between the pines."},
+ {name:"Pines of Glass",waves:8,hp:3.1,gold:210,lives:20,story:"Every pine here is sheathed in ice and rings like a bell when the wind moves. The horde hates the sound. They are coming to silence it — and you."},
+ {name:"The Sunken Chapel",waves:8,hp:4,gold:220,lives:20,story:"Beneath the ice, a chapel bell tolls for no one. The wraiths gather thicker here, drawn to old prayers. Arcane fire is the only sermon they fear."},
+ {name:"Road of the Hollow King",waves:9,hp:4.2,gold:235,lives:20,story:"The Hollow King has noticed your little fire. His road runs through violet dusk, and his heralds promise the dark will be gentle if you simply let it in."},
+ {name:"The Court of Teeth",waves:10,hp:5.2,gold:250,lives:20,story:"His court camps beyond the ridge — brutes, wraiths and wolf-runners in their thousands. Hold this road and there is only the King himself left to face."},
+ {name:"The Hollow Crown",waves:10,hp:6.4,gold:270,lives:20,story:"He comes at last, crowned in nothing, wearing the dark like a cloak. Every tower you have ever raised was practice for this night. Keep the fire, Keeper."}
+];
+const FORGE=[
+ {id:"might",name:"⚔️ Ember Might",desc:"+12% tower damage per rank"},
+ {id:"treasury",name:"🪙 War Treasury",desc:"+30 starting gold per rank"},
+ {id:"ward",name:"🛡️ Keep Ward",desc:"+4 lives per rank"},
+ {id:"discount",name:"🔨 Master Mason",desc:"Towers cost 8% less per rank"}
+];
+const FORGE_COST=[40,80,140];
+
+/* ---------- state (session only in this preview) ---------- */
+const S={embers:60,unlocked:1,stars:{},forge:{might:0,treasury:0,ward:0,discount:0}};
+let screen="home";
+function show(id){["home","campaign","brief","forge","how","game"].forEach(s=>$("scr-"+s).classList.toggle("hidden",s!==id));screen=id;window.scrollTo(0,0);}
+function totalStars(){return Object.values(S.stars).reduce((a,b)=>a+b,0);}
+function refreshHome(){$("h-embers").textContent=S.embers;$("h-stars").textContent=totalStars()+" / 27";$("h-cleared").textContent=Object.keys(S.stars).length+" / 9";
+ const rows=[["EmberQueen",28410],["SirHoldsalot",26195],["FrostWarden",24077],["You (this session)",totalStars()*640+Object.keys(S.stars).length*900],["NoLeakNed",19840]].sort((a,b)=>b[1]-a[1]);
+ $("board-table").innerHTML=rows.map((r,i)=>`<tr><td>${i+1}. ${r[0]}</td><td>${r[1].toLocaleString()}</td></tr>`).join("");}
+/* ---------- campaign / forge UI ---------- */
+function renderCampaign(){
+ let html="";
+ LEVELS.forEach((lv,i)=>{
+  if(i%3===0)html+=`<div class="chap">${CHAPTERS[i/3]}</div><div class="levels">`;
+  const locked=i+1>S.unlocked,st=S.stars[i]||0;
+  html+=`<button class="lvl ${locked?"locked":""}" data-lvl="${i}" ${locked?"disabled":""}>
+    <span class="n">${locked?"🔒":i+1}</span><span class="nm">${lv.name}</span>
+    <span class="st">${"★".repeat(st)}${"☆".repeat(3-st)}</span></button>`;
+  if(i%3===2)html+="</div>";
+ });
+ $("campaign-list").innerHTML=html;
+ document.querySelectorAll("[data-lvl]").forEach(b=>b.onclick=()=>openBrief(+b.dataset.lvl));
+}
+let briefLevel=0;
+function openBrief(i){briefLevel=i;const lv=LEVELS[i];
+ $("brief-chap").textContent=CHAPTERS[Math.floor(i/3)].toUpperCase();
+ $("brief-title").textContent=(i+1)+". "+lv.name;
+ $("brief-story").textContent=lv.story;
+ $("brief-info").textContent=`${lv.waves} waves · ${lv.gold+S.forge.treasury*30} starting gold · ${lv.lives+S.forge.ward*4} lives · Best: ${"★".repeat(S.stars[i]||0)||"not held yet"}`;
+ show("brief");}
+function renderForge(){
+ $("forge-embers").textContent=S.embers;
+ $("forge-list").innerHTML=FORGE.map(f=>{
+  const rank=S.forge[f.id],maxed=rank>=3,cost=maxed?null:FORGE_COST[rank];
+  return `<div class="forge-item"><div class="grow"><b>${f.name}</b>
+   <span class="pips">${"●".repeat(rank)}${"○".repeat(3-rank)}</span>
+   <p>${f.desc}</p></div>
+   <button data-forge="${f.id}" ${maxed||S.embers<cost?"disabled":""}>${maxed?"MAX":"Buy · "+cost+" 🔥"}</button></div>`;
+ }).join("");
+ document.querySelectorAll("[data-forge]").forEach(b=>b.onclick=()=>{
+  const f=FORGE.find(x=>x.id===b.dataset.forge),cost=FORGE_COST[S.forge[f.id]];
+  if(S.embers<cost)return;S.embers-=cost;S.forge[f.id]++;sfx.build();renderForge();refreshHome();});
+}
+
+/* ---------- game engine ---------- */
+const cv=$("board"),ctx=cv.getContext("2d");
+let G=null,raf=null,lastT=0;
+function towerCost(key){return Math.round(TOWERS[key].cost*(1-.08*S.forge.discount));}
+function newGame(i){
+ const lv=LEVELS[i],layout=PATHS[Math.floor(i/3)];
+ G={level:i,lv,layout,gold:lv.gold+S.forge.treasury*30,lives:lv.lives+S.forge.ward*4,
+   startLives:lv.lives+S.forge.ward*4,wave:0,waveActive:false,spawnQueue:[],spawnT:0,
+   enemies:[],towers:[],shots:[],fx:[],selTower:"arrow",selPlot:null,speed:1,paused:false,over:false,time:0};
+ $("btn-speed").textContent="1×";$("btn-pause").textContent="⏸";
+ buildBar();updateHUD();msg("Build your towers, then send Wave 1.");
+ show("game");lastT=performance.now();
+ cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+}
+function msg(t){$("msg").textContent=t;}
+function updateHUD(){$("g-gold").textContent=G.gold;$("g-lives").textContent=G.lives;
+ $("g-wave").textContent=G.wave+"/"+G.lv.waves;
+ const b=$("btn-wave");
+ if(G.over){b.disabled=true;b.textContent="Level over";}
+ else if(G.wave>=G.lv.waves){b.disabled=true;b.textContent="Final wave — hold!";}
+ else{b.disabled=false;b.textContent=G.waveActive?`⚔️ Call Wave ${G.wave+1} early (+gold)`:`⚔️ Send Wave ${G.wave+1}`;}}
+function buildBar(){
+ $("buildbar").innerHTML=Object.keys(TOWERS).map(k=>{const t=TOWERS[k];
+  return `<button class="tbtn ${G.selTower===k?"sel":""}" data-tower="${k}">
+   <b>${t.icon} ${t.name}</b>${t.desc}<br><span class="cost">${towerCost(k)} gold</span></button>`;}).join("");
+ document.querySelectorAll("[data-tower]").forEach(b=>b.onclick=()=>{
+  G.selTower=b.dataset.tower;sfx.coin();
+  if(G.selPlot!==null&&!towerAt(G.selPlot))tryBuild(G.selPlot);
+  buildBar();});
+}
+function towerAt(plot){return G.towers.find(t=>t.plot===plot);}
+function tryBuild(plot){
+ const key=G.selTower,cost=towerCost(key);
+ if(G.gold<cost){msg(`Not enough gold for ${TOWERS[key].name} (${cost}).`);beep(160,.15,"square",.05);return;}
+ G.gold-=cost;const p=G.layout.plots[plot];
+ G.towers.push({plot,key,x:p[0],y:p[1],lvl:1,cool:0,invested:cost,angle:-Math.PI/2});
+ G.selPlot=null;sfx.build();msg(`${TOWERS[key].icon} ${TOWERS[key].name} tower raised.`);updateHUD();
+}
+function waveComp(w){
+ const lv=G.level,q=[],n=6+w*2+lv;
+ for(let i=0;i<n;i++){
+  let type="grunt";const r=Math.random();
+  if(lv>=1&&r<.22)type="runner";
+  if(lv>=2&&r>=.22&&r<.38)type="brute";
+  if(lv>=3&&r>=.38&&r<.55)type="wraith";
+  if(lv>=6&&r>=.55&&r<.65)type="brute";
+  q.push(type);
+ }
+ if(G.level===8&&w===G.lv.waves)q.push("boss");
+ if(w%3===0)q.push("brute");
+ return q;
+}
+function sendWave(){
+ if(G.over||G.wave>=G.lv.waves)return;
+ if(G.waveActive){const bonus=12+G.wave*2;G.gold+=bonus;msg(`Early call! +${bonus} gold.`);}
+ G.wave++;G.waveActive=true;
+ G.spawnQueue=G.spawnQueue.concat(waveComp(G.wave));
+ sfx.horn();updateHUD();
+}
+function spawn(type){
+ const base=ENEMIES[type],hpMul=type==="boss"?G.lv.hp:G.lv.hp*(1+(G.wave-1)*.10);
+ const p=G.layout.pts[0];
+ G.enemies.push({type,x:p[0],y:p[1],seg:0,segT:0,
+  hp:base.hp*hpMul,maxHp:base.hp*hpMul,speed:base.speed*(0.92+Math.random()*.16),
+  reward:base.reward,dmg:base.dmg,r:base.r,slowUntil:0,slowF:1,dead:false,leaked:false,wob:Math.random()*6.28});
+}
+function step(dt){
+ G.time+=dt;
+ if(G.spawnQueue.length){G.spawnT-=dt;
+  if(G.spawnT<=0){spawn(G.spawnQueue.shift());G.spawnT=G.level===8&&G.wave===G.lv.waves?.9:.75;}}
+ const pts=G.layout.pts;
+ for(const e of G.enemies){
+  if(e.dead||e.leaked)continue;
+  const slowed=G.time<e.slowUntil;
+  let move=e.speed*(slowed?e.slowF:1)*dt;
+  while(move>0&&e.seg<pts.length-1){
+   const a=pts[e.seg],b=pts[e.seg+1],segLen=Math.hypot(b[0]-a[0],b[1]-a[1]);
+   const remain=segLen-e.segT;
+   if(move<remain){e.segT+=move;move=0;}
+   else{move-=remain;e.seg++;e.segT=0;}
+   if(e.seg<pts.length-1){const a2=pts[e.seg],b2=pts[e.seg+1],L=Math.hypot(b2[0]-a2[0],b2[1]-a2[1]);
+    e.x=a2[0]+(b2[0]-a2[0])*e.segT/L;e.y=a2[1]+(b2[1]-a2[1])*e.segT/L;}
+  }
+  if(e.seg>=pts.length-1&&!e.leaked){e.leaked=true;G.lives-=e.dmg;sfx.leak();
+   G.fx.push({x:97,y:e.y,t:0,txt:"-"+e.dmg+" ❤️",color:"#ff5d5d"});
+   msg(e.type==="boss"?"The Hollow King breaches the keep!":"The horde leaks through! -"+e.dmg+" lives");
+   updateHUD();if(G.lives<=0){G.lives=0;endLevel(false);}}
+ }
+ for(const t of G.towers){
+  const spec=TOWERS[t.key],range=spec.range+(t.lvl-1)*2;
+  t.cool-=dt;
+  let target=null,best=-1;
+  for(const e of G.enemies){if(e.dead||e.leaked)continue;
+   if(dist(t,e)<=range&&e.seg*1000+e.segT>best){best=e.seg*1000+e.segT;target=e;}}
+  if(target){t.angle=Math.atan2(target.y-t.y,target.x-t.x);
+   if(t.cool<=0){t.cool=1/spec.rate;
+    G.shots.push({x:t.x,y:t.y-2,target,key:t.key,
+     dmg:spec.dmg*Math.pow(1.7,t.lvl-1)*(1+.12*S.forge.might),speed:spec.proj});}}
+ }
+ for(const s of G.shots){
+  if(s.done)continue;const e=s.target;
+  if(!e||e.dead||e.leaked){s.done=true;continue;}
+  const d=dist(s,e),move=s.speed*dt;
+  if(d<=Math.max(move,e.r)){s.done=true;hit(e,s);}
+  else{s.x+=(e.x-s.x)/d*move;s.y+=(e.y-s.y)/d*move;}
+ }
+ G.shots=G.shots.filter(s=>!s.done);
+ G.enemies=G.enemies.filter(e=>!e.dead&&!e.leaked);
+ for(const f of G.fx)f.t+=dt;
+ G.fx=G.fx.filter(f=>f.t<1.1);
+ if(G.waveActive&&!G.spawnQueue.length&&!G.enemies.length&&!G.over){
+  G.waveActive=false;
+  if(G.wave>=G.lv.waves)endLevel(true);
+  else{const bonus=18+G.wave*3;G.gold+=bonus;msg(`Wave ${G.wave} held! +${bonus} gold. Build, then send Wave ${G.wave+1}.`);sfx.coin();updateHUD();}
+ }
+}
+function hit(e,s){
+ const spec=TOWERS[s.key];
+ const damage=(en,amt)=>{en.hp-=amt;
+  if(en.hp<=0&&!en.dead){en.dead=true;G.gold+=en.reward;
+   G.fx.push({x:en.x,y:en.y-3,t:0,txt:"+"+en.reward,color:"#ffc94d"});updateHUD();}};
+ if(spec.splash){sfx.boom();
+  G.fx.push({x:e.x,y:e.y,t:0,ring:spec.splash,color:"#ff8a3c"});
+  for(const en of G.enemies)if(!en.dead&&!en.leaked&&dist(en,e)<=spec.splash)damage(en,s.dmg);
+ }else{
+  if(spec.slow){e.slowUntil=G.time+spec.slowT;e.slowF=1-spec.slow;}
+  damage(e,s.dmg);
+ }
+}
+function endLevel(won){
+ if(G.over)return;G.over=true;updateHUD();
+ if(won){
+  const ratio=G.lives/G.startLives,stars=ratio>=.9?3:ratio>=.5?2:1;
+  const first=!(G.level in S.stars);
+  S.stars[G.level]=Math.max(S.stars[G.level]||0,stars);
+  S.unlocked=Math.max(S.unlocked,Math.min(9,G.level+2));
+  const embers=25+stars*15+(first?10:0);S.embers+=embers;sfx.win();
+  refreshHome();
+  showOverlay(`<h2>${G.level===8?"👑 THE FIRE ENDURES":"🔥 ROAD HELD"}</h2>
+   <div class="bigstars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</div>
+   <p>${G.level===8?"The Hollow King is ash on the wind. The valley keeps its fire — because you kept it.":"The horde breaks and runs. The keep's fire burns a little brighter tonight."}</p>
+   <p><b style="color:var(--gold)">+${embers} 🔥 embers</b> for the Forge · ${G.lives} lives standing</p>
+   ${G.level<8?`<button class="big primary" id="ov-next">Next level →</button>`:""}
+   <button class="big ghost" id="ov-map">Campaign map</button>
+   <button class="big ghost" id="ov-home">Home</button>`);
+  if(G.level<8)$("ov-next").onclick=()=>{hideOverlay();openBrief(G.level+1);};
+ }else{
+  sfx.lose();
+  showOverlay(`<h2>🌑 THE FIRE FALLS</h2>
+   <p>The dark pours over the walls on wave ${G.wave}. But embers remember, Keeper — rebuild, upgrade earlier, and call waves only when the road is ready.</p>
+   <button class="big primary" id="ov-retry">Try again</button>
+   <button class="big ghost" id="ov-map">Campaign map</button>
+   <button class="big ghost" id="ov-home">Home</button>`);
+  $("ov-retry").onclick=()=>{hideOverlay();newGame(G.level);};
+ }
+ $("ov-map").onclick=()=>{hideOverlay();renderCampaign();show("campaign");};
+ $("ov-home").onclick=()=>{hideOverlay();refreshHome();show("home");};
+}
+function showOverlay(html){$("overlay-card").innerHTML=html;$("overlay").classList.remove("hidden");}
+function hideOverlay(){$("overlay").classList.add("hidden");}
+
+/* ---------- rendering ---------- */
+function draw(){
+ const W=cv.width,u=W/100,L=G.layout;
+ ctx.clearRect(0,0,W,W);
+ ctx.fillStyle=L.ground;ctx.fillRect(0,0,W,W);
+ // scattered ground detail (stable pseudo-random)
+ ctx.fillStyle="rgba(255,255,255,.05)";
+ for(let i=0;i<70;i++){const x=((i*37.7)%100)*u,y=((i*53.3)%100)*u;ctx.beginPath();ctx.arc(x,y,2.2,0,7);ctx.fill();}
+ // road
+ ctx.strokeStyle=L.road;ctx.lineWidth=9*u;ctx.lineJoin="round";ctx.lineCap="round";
+ ctx.beginPath();L.pts.forEach((p,i)=>i?ctx.lineTo(p[0]*u,p[1]*u):ctx.moveTo(p[0]*u,p[1]*u));ctx.stroke();
+ ctx.strokeStyle="rgba(255,255,255,.14)";ctx.lineWidth=1.4*u;ctx.setLineDash([2.2*u,2.6*u]);
+ ctx.beginPath();L.pts.forEach((p,i)=>i?ctx.lineTo(p[0]*u,p[1]*u):ctx.moveTo(p[0]*u,p[1]*u));ctx.stroke();ctx.setLineDash([]);
+ // keep at road end, gate at start
+ const end=L.pts[L.pts.length-1],start=L.pts[0];
+ ctx.font=(7*u)+"px serif";ctx.textAlign="center";ctx.textBaseline="middle";
+ ctx.fillText("🏰",clamp(end[0],6,94)*u,clamp(end[1]-8,7,93)*u);
+ ctx.fillText("🌑",clamp(start[0],6,94)*u,clamp(start[1]+8,7,93)*u);
+ // plots + towers
+ L.plots.forEach((p,i)=>{
+  const t=towerAt(i),x=p[0]*u,y=p[1]*u;
+  if(G.selPlot===i){const spec=t?TOWERS[t.key]:TOWERS[G.selTower];
+   ctx.fillStyle="rgba(255,201,77,.10)";ctx.strokeStyle="rgba(255,201,77,.7)";ctx.lineWidth=2;
+   ctx.beginPath();ctx.arc(x,y,(spec.range+(t?(t.lvl-1)*2:0))*u,0,7);ctx.fill();ctx.stroke();}
+  ctx.fillStyle=t?"#3a2c1c":"rgba(255,255,255,.08)";
+  ctx.strokeStyle=G.selPlot===i?"#ffc94d":L.accent;ctx.lineWidth=G.selPlot===i?3:1.6;
+  ctx.beginPath();ctx.arc(x,y,4.4*u,0,7);ctx.fill();ctx.stroke();
+  if(t){const spec=TOWERS[t.key];
+   ctx.fillStyle=spec.color;ctx.beginPath();ctx.arc(x,y,3.4*u,0,7);ctx.fill();
+   ctx.strokeStyle="#1c1208";ctx.lineWidth=2.4*u;ctx.beginPath();
+   ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(t.angle)*4.6*u,y+Math.sin(t.angle)*4.6*u);ctx.stroke();
+   ctx.font=(4.6*u)+"px serif";ctx.fillText(spec.icon,x,y+.2*u);
+   ctx.fillStyle="#ffc94d";ctx.font="bold "+(3*u)+"px Outfit,sans-serif";
+   ctx.fillText("●".repeat(t.lvl),x,y+5.6*u);
+  }else{ctx.fillStyle="rgba(255,255,255,.55)";ctx.font="bold "+(5*u)+"px Outfit,sans-serif";ctx.fillText("+",x,y+.3*u);}
+ });
+ // enemies
+ for(const e of G.enemies){
+  const x=e.x*u,y=(e.y+Math.sin(G.time*6+e.wob)*.5)*u,spec=ENEMIES[e.type];
+  ctx.fillStyle=spec.color;ctx.beginPath();ctx.arc(x,y,e.r*u,0,7);ctx.fill();
+  ctx.strokeStyle="rgba(0,0,0,.45)";ctx.lineWidth=1.6;ctx.stroke();
+  if(G.time<e.slowUntil){ctx.strokeStyle="#7fe3ff";ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(x,y,(e.r+.7)*u,0,7);ctx.stroke();}
+  ctx.font=(e.r*1.5*u)+"px serif";ctx.fillText(spec.icon,x,y+.2*u);
+  const w=e.r*2.2*u,pct=clamp(e.hp/e.maxHp,0,1);
+  ctx.fillStyle="rgba(0,0,0,.55)";ctx.fillRect(x-w/2,y-(e.r+2.2)*u,w,4);
+  ctx.fillStyle=pct>.5?"#7ddb6a":pct>.25?"#ffc94d":"#ff5d5d";
+  ctx.fillRect(x-w/2,y-(e.r+2.2)*u,w*pct,4);
+ }
+ // shots
+ for(const s of G.shots){ctx.fillStyle=TOWERS[s.key].color;
+  ctx.beginPath();ctx.arc(s.x*u,s.y*u,1.05*u,0,7);ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,.85)";ctx.beginPath();ctx.arc(s.x*u,s.y*u,.45*u,0,7);ctx.fill();}
+ // fx
+ for(const f of G.fx){
+  if(f.ring){ctx.strokeStyle=f.color;ctx.globalAlpha=1-f.t*1.6;ctx.lineWidth=3;
+   ctx.beginPath();ctx.arc(f.x*u,f.y*u,f.ring*u*Math.min(1,f.t*4),0,7);ctx.stroke();ctx.globalAlpha=1;}
+  if(f.txt){ctx.globalAlpha=1-f.t/1.1;ctx.fillStyle=f.color;
+   ctx.font="bold "+(3.6*u)+"px Outfit,sans-serif";
+   ctx.fillText(f.txt,f.x*u,(f.y-f.t*5)*u);ctx.globalAlpha=1;}
+ }
+ if(G.paused&&!G.over){ctx.fillStyle="rgba(8,5,2,.55)";ctx.fillRect(0,0,W,W);
+  ctx.fillStyle="#f3e7d3";ctx.font="bold "+(7*u)+"px Cinzel,serif";ctx.fillText("PAUSED",W/2,W/2);}
+}
+function loop(now){
+ if(!G||screen!=="game")return;
+ const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+ if(!G.paused&&!G.over)step(dt*G.speed);
+ draw();
+ raf=requestAnimationFrame(loop);
+}
+
+/* ---------- input ---------- */
+cv.addEventListener("pointerdown",ev=>{
+ if(!G||G.over||G.paused)return;
+ const r=cv.getBoundingClientRect();
+ const x=(ev.clientX-r.left)/r.width*100,y=(ev.clientY-r.top)/r.height*100;
+ let best=-1,bd=9;
+ G.layout.plots.forEach((p,i)=>{const d=Math.hypot(p[0]-x,p[1]-y);if(d<bd){bd=d;best=i;}});
+ if(best<0){G.selPlot=null;return;}
+ const t=towerAt(best);
+ if(t){G.selPlot=best;openTowerMenu(t);}
+ else if(G.selPlot===best){tryBuild(best);}
+ else{G.selPlot=best;msg(`Plot chosen — tap a tower type below, or tap the plot again to build ${TOWERS[G.selTower].icon} ${TOWERS[G.selTower].name} (${towerCost(G.selTower)} gold).`);beep(440,.06,"sine",.04);}
+});
+function openTowerMenu(t){
+ const spec=TOWERS[t.key],upCost=t.lvl<3?Math.round(spec.cost*(t.lvl===1?.65:.95)):null;
+ const sell=Math.round(t.invested*.7);
+ showOverlay(`<h2>${spec.icon} ${spec.name} Tower</h2>
+  <p>Level ${t.lvl} of 3 · Damage ${Math.round(spec.dmg*Math.pow(1.7,t.lvl-1)*(1+.12*S.forge.might))} · Range ${spec.range+(t.lvl-1)*2}</p>
+  ${upCost?`<button class="big primary" id="ov-up" ${G.gold<upCost?"disabled":""}>⬆ Upgrade to level ${t.lvl+1} — ${upCost} gold</button>`:`<p><b style="color:var(--gold)">Fully upgraded.</b></p>`}
+  <button class="big ghost" id="ov-sell">Sell for ${sell} gold</button>
+  <button class="big ghost" id="ov-close">Close</button>`);
+ if(upCost)$("ov-up").onclick=()=>{if(G.gold<upCost)return;G.gold-=upCost;t.invested+=upCost;t.lvl++;sfx.build();hideOverlay();updateHUD();msg(`${spec.icon} ${spec.name} upgraded to level ${t.lvl}.`);};
+ $("ov-sell").onclick=()=>{G.gold+=sell;G.towers=G.towers.filter(x=>x!==t);G.selPlot=null;sfx.coin();hideOverlay();updateHUD();};
+ $("ov-close").onclick=hideOverlay;
+}
+
+/* ---------- wiring ---------- */
+$("btn-play").onclick=()=>{renderCampaign();show("campaign");};
+$("btn-forge").onclick=()=>{renderForge();show("forge");};
+$("btn-how").onclick=()=>show("how");
+document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>{refreshHome();show("home");});
+document.querySelector("[data-back-campaign]").onclick=()=>{renderCampaign();show("campaign");};
+$("btn-start-level").onclick=()=>newGame(briefLevel);
+$("btn-wave").onclick=sendWave;
+$("btn-speed").onclick=()=>{G.speed=G.speed===1?2:G.speed===2?3:1;$("btn-speed").textContent=G.speed+"×";};
+$("btn-sound").onclick=()=>{muted=!muted;$("btn-sound").textContent=muted?"🔇":"🔊";};
+$("btn-pause").onclick=()=>{G.paused=!G.paused;$("btn-pause").textContent=G.paused?"▶":"⏸";};
+$("btn-quit").onclick=()=>{cancelAnimationFrame(raf);G=null;renderCampaign();show("campaign");};
+refreshHome();
+</script>
+</body>
+</html>
