@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Neon Orbit — Addictive Game 2</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:#06061a;color:#f4f4fb;min-height:100dvh;overflow-x:hidden;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button{font:inherit;cursor:pointer;border:0;min-height:44px}
+  button:focus-visible,a:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+  a{color:#37e6c8;font-weight:800}
+
+  .wrap{max-width:1060px;margin:0 auto;padding:14px 14px 28px;display:grid;gap:14px}
+  @media(min-width:880px){.wrap{grid-template-columns:minmax(0,480px) 1fr;align-items:start;padding-top:26px}}
+  .leftcol{display:grid;gap:10px;justify-items:center}
+
+  /* ---------- stage ---------- */
+  .stage{
+    position:relative;width:min(100%,480px);aspect-ratio:420/640;max-height:calc(100dvh - 110px);
+    border-radius:26px;overflow:hidden;background:radial-gradient(120% 90% at 50% 42%,#1b1450 0%,#0d0a30 52%,#05051a 100%);
+    box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.09);
+    touch-action:manipulation;user-select:none;-webkit-user-select:none;
+  }
+  canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+  .hud{position:absolute;top:0;left:0;right:0;padding:14px 16px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:3;transition:opacity .2s}
+  .hud[hidden]{display:none}
+  .score{font-size:52px;font-weight:900;line-height:.95;letter-spacing:-.02em;text-shadow:0 4px 24px rgba(0,0,0,.55);font-variant-numeric:tabular-nums}
+  .best{font-size:13px;font-weight:700;color:#b9bce0;margin-top:4px}
+  .best b{color:#ffd166}
+  .hudright{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:rgba(8,8,32,.55);border:1px solid rgba(255,255,255,.16);
+    padding:6px 12px;border-radius:999px;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
+  .coin{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#ffc233 60%,#e08a00);box-shadow:inset 0 0 0 2px #0003;display:inline-block;flex:0 0 auto}
+  #comboPill{background:linear-gradient(90deg,#ff5d8f,#ff9e4f);border-color:transparent;color:#fff;opacity:0;transform:scale(.8);transition:opacity .15s,transform .15s}
+  #comboPill.on{opacity:1;transform:scale(1)}
+  #shieldPill{background:linear-gradient(90deg,#2bb3ff,#37e6c8);border-color:transparent;color:#04121a;display:none}
+  #shieldPill.on{display:inline-flex}
+  .iconrow{display:flex;gap:8px;pointer-events:auto}
+  .iconbtn{width:44px;height:44px;border-radius:50%;background:rgba(8,8,32,.55);border:1px solid rgba(255,255,255,.16);
+    color:#fff;font-size:17px;display:grid;place-items:center}
+  .levelbar{position:absolute;top:0;left:0;height:4px;background:linear-gradient(90deg,#37e6c8,#ffd166,#ff5d8f);width:0%;z-index:4;transition:width .25s}
+  .flash{position:absolute;left:0;right:0;top:19%;text-align:center;font-size:34px;font-weight:900;pointer-events:none;z-index:3;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.65)}
+  .flash.pop{animation:pop .8s ease-out}
+  @keyframes pop{0%{opacity:0;transform:scale(.6)}18%{opacity:1;transform:scale(1.12)}32%{transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+  .tapHint{position:absolute;left:0;right:0;bottom:16px;text-align:center;font-size:13px;font-weight:800;letter-spacing:.14em;color:#a9abd0;pointer-events:none;z-index:3}
+
+  /* ---------- overlays ---------- */
+  .overlay{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:26px;background:radial-gradient(120% 90% at 50% 30%,rgba(28,20,80,.5),rgba(4,4,20,.88))}
+  .overlay[hidden]{display:none}
+  .kicker{font-size:13px;font-weight:800;letter-spacing:.22em;color:#37e6c8;text-transform:uppercase}
+  h1{font-size:58px;line-height:.98;margin:10px 0 6px;font-weight:900;letter-spacing:-.02em}
+  h1 .grad{background:linear-gradient(92deg,#37e6c8,#ffd166 55%,#ff5d8f);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:#c9cbe8;font-size:16px;line-height:1.45;margin:6px 0 20px;max-width:330px}
+  .btnstack{display:flex;flex-direction:column;gap:11px;align-items:center;width:100%}
+  .bigbtn{background:linear-gradient(92deg,#37e6c8,#2bb3ff);color:#04121a;font-weight:900;font-size:21px;
+    padding:16px 44px;border-radius:999px;box-shadow:0 12px 34px rgba(55,230,200,.35);transition:transform .1s;width:100%;max-width:330px}
+  .adbtn{background:linear-gradient(92deg,#ffd166,#ff9e4f);color:#2a1500;font-weight:900;font-size:17px;
+    padding:15px 26px;border-radius:999px;box-shadow:0 12px 34px rgba(255,158,79,.3);transition:transform .1s;width:100%;max-width:330px}
+  .ghostbtn{background:transparent;color:#e8e9ff;font-weight:800;font-size:17px;padding:14px 30px;border-radius:999px;
+    border:2px solid rgba(255,255,255,.3);width:100%;max-width:330px}
+  .bigbtn:active,.adbtn:active,.ghostbtn:active{transform:scale(.97)}
+  .adbtn:disabled{opacity:.45;cursor:default;box-shadow:none}
+  .finalscore{font-size:76px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+  .newbest{display:inline-block;background:linear-gradient(90deg,#ffd166,#ff9e4f);color:#2a1500;font-weight:900;
+    padding:5px 16px;border-radius:999px;font-size:14px;margin:10px 0 2px;animation:wiggle .5s ease-in-out 3}
+  @keyframes wiggle{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg) scale(1.06)}}
+  .stats{display:flex;gap:10px;margin:16px 0 20px;flex-wrap:wrap;justify-content:center}
+  .stat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:10px 16px;min-width:84px}
+  .stat .n{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
+  .stat .l{font-size:11px;font-weight:800;letter-spacing:.12em;color:#a9abd0;text-transform:uppercase;margin-top:2px}
+  .tiny{font-size:12.5px;color:#9a9cc4;margin-top:14px;line-height:1.5}
+
+  /* ---------- banner slot ---------- */
+  .banner{width:min(100%,480px);min-height:58px;border-radius:16px;border:1.5px dashed rgba(255,209,102,.55);
+    background:rgba(255,209,102,.07);display:flex;align-items:center;justify-content:center;gap:10px;
+    color:#ffd166;font-weight:800;font-size:13px;letter-spacing:.08em;text-align:center;padding:8px 14px}
+  .banner .adtag{font-size:10px;font-weight:900;letter-spacing:.18em;background:#ffd166;color:#2a1500;padding:3px 8px;border-radius:5px}
+  .banner small{display:block;color:#b9a86a;font-weight:700;letter-spacing:0;font-size:12px;margin-top:2px}
+
+  /* ---------- ad overlay ---------- */
+  .adbox{position:absolute;inset:0;z-index:8;background:#0b0b24;display:flex;flex-direction:column}
+  .adbox[hidden]{display:none}
+  .adhead{display:flex;justify-content:space-between;align-items:center;padding:14px 16px}
+  .adtag{font-size:11px;font-weight:900;letter-spacing:.18em;background:#ffd166;color:#2a1500;padding:4px 10px;border-radius:6px}
+  .adclose{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:18px;display:grid;place-items:center}
+  .adclose:disabled{opacity:.35;cursor:default}
+  .adcreative{flex:1;margin:0 16px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:10px;text-align:center;padding:24px;background:linear-gradient(160deg,#1d2b6b,#5b1e6e 55%,#8f2050)}
+  .adcreative .orb{width:74px;height:74px;border-radius:50%;margin-bottom:6px;
+    background:radial-gradient(circle at 35% 30%,#b8fff2,#37e6c8 45%,#2bb3ff 80%);
+    box-shadow:0 0 44px rgba(55,230,200,.65);animation:bob 1.6s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(-7px)}50%{transform:translateY(7px)}}
+  .adcreative h2{margin:0;font-size:32px;font-weight:900;line-height:1.1}
+  .adcreative p{margin:0;color:#e6e2ff;font-size:15px;line-height:1.45;max-width:300px}
+  .adfoot{padding:16px}
+  .adtimer{font-size:14px;font-weight:800;color:#c9cbe8;text-align:center;margin-bottom:10px;font-variant-numeric:tabular-nums}
+  .adbar{height:8px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
+  .adbar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#ffd166,#ff9e4f);border-radius:99px}
+  .adnote{font-size:12px;color:#8386ad;text-align:center;margin-top:12px;line-height:1.45}
+
+  /* ---------- side panel ---------- */
+  .panel{display:grid;gap:16px;align-content:start}
+  .card{background:#0f0f2c;border:1px solid rgba(255,255,255,.09);border-radius:22px;padding:20px}
+  .card h2{margin:0 0 12px;font-size:19px;font-weight:900}
+  .how{list-style:none;margin:0;padding:0;display:grid;gap:12px;color:#c9cbe8;font-size:15px;line-height:1.5}
+  .how li{display:flex;gap:12px;align-items:flex-start}
+  .step{flex:0 0 28px;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#37e6c8,#2bb3ff);
+    color:#04121a;font-weight:900;display:grid;place-items:center;font-size:14px;margin-top:1px}
+  .how b{color:#fff}
+  .skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+  .skin{border-radius:16px;padding:12px 10px;background:#171740;border:2px solid transparent;color:#fff;text-align:left;min-height:78px}
+  .skin .sw{display:flex;gap:4px;margin-bottom:8px}
+  .skin .sw i{flex:1;height:16px;border-radius:5px}
+  .skin .nm{font-weight:800;font-size:14px}
+  .skin .pr{font-size:12px;color:#a9abd0;font-weight:700;margin-top:2px;display:flex;align-items:center;gap:5px}
+  .skin.sel{border-color:#37e6c8}
+  .skin.locked{opacity:.68}
+  .skin .coin{width:12px;height:12px}
+  .money{color:#c9cbe8;font-size:15px;line-height:1.6}
+  .money b{color:#ffd166}
+  .money ul,.money ol{margin:10px 0 0;padding-left:20px;display:grid;gap:7px}
+  .status{display:inline-flex;align-items:center;gap:8px;background:rgba(255,209,102,.1);border:1px solid rgba(255,209,102,.4);
+    color:#ffd166;font-weight:800;font-size:13px;padding:7px 13px;border-radius:999px;margin-bottom:12px}
+  .status i{width:9px;height:9px;border-radius:50%;background:#ffd166;display:inline-block}
+  @media (prefers-reduced-motion:reduce){.flash.pop,.newbest,.adcreative .orb{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="leftcol">
+    <div class="stage" id="stage">
+      <canvas id="game" aria-label="Neon Orbit game. Tap, click, or press space to switch orbits and dodge the red shards."></canvas>
+      <div class="levelbar" id="levelbar"></div>
+
+      <div class="hud" id="hud" hidden>
+        <div>
+          <div class="score" id="score">0</div>
+          <div class="best">BEST <b id="best">0</b> &nbsp;·&nbsp; LEVEL <b id="level">1</b></div>
+        </div>
+        <div class="hudright">
+          <span class="pill"><span class="coin"></span><span id="coins">0</span></span>
+          <span class="pill" id="comboPill">COMBO ×2</span>
+          <span class="pill" id="shieldPill">🛡 SHIELD <span id="shieldT">6</span>s</span>
+          <div class="iconrow">
+            <button class="iconbtn" id="pauseBtn" aria-label="Pause game" title="Pause">❚❚</button>
+            <button class="iconbtn" id="soundBtn" aria-label="Toggle sound" title="Sound on/off">♪</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flash" id="flash"></div>
+      <div class="tapHint" id="tapHint" hidden>TAP TO SWITCH ORBIT</div>
+
+      <!-- start -->
+      <div class="overlay" id="startOverlay">
+        <div class="kicker">One tap · Dodge · Survive</div>
+        <h1>NEON<br><span class="grad">ORBIT</span></h1>
+        <p class="sub">You're locked in orbit. <b>Tap to jump</b> between the inner and outer ring. Dodge the red shards, grab the stars, don't blink.</p>
+        <div class="btnstack">
+          <button class="bigbtn" id="playBtn">▶&nbsp; PLAY</button>
+          <button class="adbtn" id="chestBtn">▶&nbsp; Watch ad · Free 50 coins</button>
+        </div>
+        <p class="tiny">Tap anywhere, click, or press Space.<br>It gets faster every level.</p>
+      </div>
+
+      <!-- paused -->
+      <div class="overlay" id="pauseOverlay" hidden>
+        <div class="kicker">Paused</div>
+        <h1 style="font-size:44px">TAKE A<br><span class="grad">BREATH</span></h1>
+        <div class="btnstack" style="margin-top:18px">
+          <button class="bigbtn" id="resumeBtn">▶&nbsp; Resume</button>
+          <button class="ghostbtn" id="restartBtn">Restart run</button>
+        </div>
+      </div>
+
+      <!-- game over -->
+      <div class="overlay" id="overOverlay" hidden>
+        <div class="kicker" id="overKicker">Orbit broken</div>
+        <div class="finalscore" id="finalScore">0</div>
+        <div id="newBestTag"></div>
+        <div class="stats">
+          <div class="stat"><div class="n" id="stDodged">0</div><div class="l">Dodged</div></div>
+          <div class="stat"><div class="n" id="stStars">0</div><div class="l">Stars</div></div>
+          <div class="stat"><div class="n" id="stCoins">0</div><div class="l">Coins won</div></div>
+        </div>
+        <div class="btnstack">
+          <button class="adbtn" id="reviveBtn">▶&nbsp; Watch ad · Revive + shield</button>
+          <button class="ghostbtn" id="againBtn">Play again</button>
+          <button class="ghostbtn" id="bonusBtn" style="border-color:rgba(255,209,102,.55);color:#ffd166">▶&nbsp; Watch ad · +40 coins</button>
+        </div>
+        <p class="tiny" id="overHint">Revive drops you back in with a 6-second shield that smashes shards.</p>
+      </div>
+
+      <!-- ad slot -->
+      <div class="adbox" id="adBox" hidden role="dialog" aria-label="Advertisement">
+        <div class="adhead">
+          <span class="adtag">AD</span>
+          <button class="adclose" id="adClose" disabled aria-label="Close ad">✕</button>
+        </div>
+        <div class="adcreative">
+          <div class="orb" aria-hidden="true"></div>
+          <h2>Your ad here</h2>
+          <p id="adPitch">This is the rewarded ad slot players watch on purpose — the one that pays best.</p>
+        </div>
+        <div class="adfoot">
+          <div class="adtimer" id="adTimer">Reward in 5s</div>
+          <div class="adbar"><i id="adBarFill"></i></div>
+          <div class="adnote">Placeholder slot — goes live when your AdSense publisher ID is connected.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="banner" aria-label="Banner advertisement slot">
+      <span class="adtag">AD</span>
+      <span>Banner slot · 320×50<small>Always-on slot under the game</small></span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <section class="card">
+      <h2>How it hooks you</h2>
+      <ol class="how">
+        <li><span class="step">1</span><span><b>One tap switches your orbit.</b> Inner ring or outer ring — that's the whole control. Red shards sit on both rings, so you're always deciding.</span></li>
+        <li><span class="step">2</span><span><b>Near misses pay.</b> Switch at the last split-second and you earn CLOSE bonuses and build a combo. Stars pay coins for skins.</span></li>
+        <li><span class="step">3</span><span><b>Crash?</b> Watch a short ad to revive with a shield and smash straight through shards. One more run is always one tap away.</span></li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Spend your coins · Orbit skins</h2>
+      <div class="skins" id="skins"></div>
+      <p class="tiny" style="margin-top:12px">Stars pay 3 coins, every level pays 20. Skins unlock for this session.</p>
+    </section>
+
+    <section class="card">
+      <h2>Monetize it — both games</h2>
+      <div class="status"><i></i> Ad slots ready · Publisher ID not connected yet</div>
+      <div class="money">
+        Neon Orbit and Perfect Stack are both wired with the same money slots:
+        <ul>
+          <li><b>Rewarded ads</b> — revive, a 50-coin chest on the start screen, and a +40 coin bonus after a run. Players choose these, so they pay the most and annoy the least.</li>
+          <li><b>Interstitial ad</b> — skippable, after every 3rd run.</li>
+          <li><b>Banner slot</b> — always on under the game.</li>
+        </ul>
+        <p style="margin:14px 0 0"><b>To turn placeholders into real money, three steps:</b></p>
+        <ol>
+          <li>Put both games on a <b>public website you own</b> (your own domain). Ads can't pay out from inside Muse.</li>
+          <li>Get <b>Google AdSense</b> approved for that site, then apply for <b>H5 Games Ads</b> — Google's ad program built for web games like these.</li>
+          <li>Send Harry your <b>publisher ID</b> (starts with <b>ca-pub-</b>) and the slots switch from placeholder to paying ads.</li>
+        </ol>
+        <p style="margin:12px 0 0">Google's own setup guide: <a href="https://support.google.com/adsense/answer/9955214?hl=en-GB" target="_blank" rel="noopener">Add the AdSense code to your game page</a></p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============================================================
+     MONETIZATION CONFIG
+     Paste Scott's AdSense publisher ID here once approved, e.g.
+     adsensePublisherId: "ca-pub-1234567890123456"
+     Until then every slot below shows a placeholder creative.
+     Slot map: rewarded-revive, rewarded-chest, rewarded-bonus,
+     interstitial (every 3rd run), banner (under stage).
+     ============================================================ */
+  var AD_CONFIG = { adsensePublisherId: "", interstitialEveryRuns: 3 };
+
+  var W=420,H=640,CX=210,CY=338,RADII=[92,154];
+  var stage=document.getElementById('stage'),cv=document.getElementById('game'),ctx=cv.getContext('2d');
+  var scoreEl=document.getElementById('score'),bestEl=document.getElementById('best'),levelEl=document.getElementById('level'),
+      coinsEl=document.getElementById('coins'),comboPill=document.getElementById('comboPill'),
+      shieldPill=document.getElementById('shieldPill'),shieldT=document.getElementById('shieldT'),
+      flashEl=document.getElementById('flash'),levelbar=document.getElementById('levelbar'),hudEl=document.getElementById('hud'),
+      tapHint=document.getElementById('tapHint');
+  var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var SKINS=[
+    {name:'Neon',   price:0,   orb:'#37e6c8',orb2:'#2bb3ff',ring:'rgba(55,230,200,.5)', planet:['#8b5cf6','#3b1d8f','#170b45'],sw:['#37e6c8','#2bb3ff','#8b5cf6','#ff5d8f']},
+    {name:'Sunset', price:60,  orb:'#ffb04f',orb2:'#ff5d8f',ring:'rgba(255,158,79,.55)',planet:['#ff9e4f','#c2410c','#431407'],sw:['#ffd166','#ff9e4f','#ff5d8f','#a855f7']},
+    {name:'Mint',   price:140, orb:'#4ade80',orb2:'#2dd4bf',ring:'rgba(74,222,128,.5)', planet:['#34d399','#047857','#022c22'],sw:['#4ade80','#2dd4bf','#22d3ee','#a3e635']},
+    {name:'Royal',  price:280, orb:'#c084fc',orb2:'#ec4899',ring:'rgba(192,132,252,.55)',planet:['#a855f7','#6d28d9','#2e1065'],sw:['#8b5cf6','#a855f7','#ec4899','#fbbf24']},
+    {name:'Gold',   price:450, orb:'#ffe9a8',orb2:'#f59e0b',ring:'rgba(255,209,102,.6)',planet:['#fbbf24','#b45309','#451a03'],sw:['#ffe9a8','#ffd166','#f59e0b','#fff7d6']}
+  ];
+  var skinIdx=0,owned={0:true};
+
+  var state='ready'; /* ready | playing | paused | over | ad */
+  var angle=-Math.PI/2,track=1,radius=RADII[1],speed=1.55,lastSwitch=-9,nowT=0;
+  var enemies=[],stars=[],parts=[],floats=[],trail=[];
+  var score=0,best=0,coins=0,combo=0,dodged=0,starsGot=0,runs=0,runCoins=0;
+  var revived=false,bonusClaimed=false,chestClaimed=false,shield=0,beatBest=false;
+  var spawnT=0,starT=1.2,shake=0,lastT=0,dead=false;
+  var bgStars=[];
+  for(var i=0;i<90;i++)bgStars.push({x:Math.random()*W,y:Math.random()*H,r:.6+Math.random()*1.5,a:.25+Math.random()*.65});
+
+  /* ---------- audio ---------- */
+  var AC=null,soundOn=true;
+  function beep(freq,dur,type,vol,slideTo){
+    if(!soundOn)return;
+    try{
+      if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
+      if(AC.state==='suspended')AC.resume();
+      var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;
+      o.type=type||'sine';o.frequency.setValueAtTime(freq,t);
+      if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+(dur||.12));
+      g.gain.setValueAtTime(vol||.11,t);
+      g.gain.exponentialRampToValueAtTime(.0001,t+(dur||.12));
+      o.connect(g);g.connect(AC.destination);o.start();o.stop(t+(dur||.12));
+    }catch(e){}
+  }
+  document.getElementById('soundBtn').addEventListener('click',function(e){
+    e.stopPropagation();soundOn=!soundOn;this.textContent=soundOn?'♪':'—';this.style.opacity=soundOn?'1':'.55';
+    if(soundOn)beep(660,.1);
+  });
+
+  /* ---------- sizing ---------- */
+  function resize(){
+    var r=stage.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);
+    cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);
+  }
+  window.addEventListener('resize',resize);
+
+  /* ---------- helpers ---------- */
+  function skin(){return SKINS[skinIdx];}
+  function level(){return Math.floor(dodged/10)+1;}
+  function flash(text,color){
+    flashEl.textContent=text;flashEl.style.color=color||'#fff';
+    flashEl.classList.remove('pop');void flashEl.offsetWidth;flashEl.classList.add('pop');
+  }
+  function pos(a,r){return {x:CX+Math.cos(a)*r,y:CY+Math.sin(a)*r};}
+  function burst(x,y,color,n,pow){
+    for(var k=0;k<(n||20);k++){
+      var a=Math.random()*Math.PI*2,sp=(40+Math.random()*180)*(pow||1);
+      parts.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,t:0,life:.45+Math.random()*.45,c:color,s:2+Math.random()*3.6});
+    }
+  }
+  function floatText(x,y,text,color){floats.push({x:x,y:y,text:text,color:color||'#ffd166',t:0});}
+  function addCoins(n){coins+=n;runCoins+=n;}
+  function syncHud(){
+    scoreEl.textContent=score;bestEl.textContent=best;levelEl.textContent=level();coinsEl.textContent=coins;
+    if(combo>=2){comboPill.textContent='COMBO ×'+combo;comboPill.classList.add('on');}
+    else comboPill.classList.remove('on');
+    if(shield>0){shieldPill.classList.add('on');shieldT.textContent=Math.ceil(shield);}
+    else shieldPill.classList.remove('on');
+    levelbar.style.width=((dodged%10)/10*100)+'%';
+  }
+
+  /* ---------- spawning ---------- */
+  function spawnEnemy(){
+    var a=angle+2.5+Math.random()*1.7,tr=Math.random()<.5?0:1;
+    for(var i=0;i<enemies.length;i++){
+      var d=Math.abs(enemies[i].angle-a);
+      if(d<0.62)return; /* never block both rings at once / no walls */
+    }
+    enemies.push({angle:a,track:tr,prevDiff:a-angle,passed:false,spin:Math.random()*Math.PI});
+  }
+  function spawnStar(){
+    var a=angle+2.2+Math.random()*2.0,tr=Math.random()<.5?0:1;
+    for(var i=0;i<enemies.length;i++)
+      if(enemies[i].track===tr&&Math.abs(enemies[i].angle-a)<0.5)return;
+    stars.push({angle:a,track:tr,prevDiff:a-angle});
+  }
+
+  /* ---------- game flow ---------- */
+  function reset(){
+    enemies=[];stars=[];parts=[];floats=[];trail=[];
+    score=0;combo=0;dodged=0;starsGot=0;runCoins=0;
+    revived=false;bonusClaimed=false;shield=0;dead=false;beatBest=false;
+    angle=-Math.PI/2;track=1;radius=RADII[1];speed=1.55;spawnT=.7;starT=1.4;shake=0;
+    state='playing';tapHint.hidden=false;syncHud();
+  }
+  function startRun(){
+    document.getElementById('startOverlay').hidden=true;
+    document.getElementById('overOverlay').hidden=true;
+    document.getElementById('pauseOverlay').hidden=true;
+    reset();
+  }
+  function switchOrbit(){
+    if(state!=='playing')return;
+    track=track===1?0:1;lastSwitch=nowT;
+    beep(track===0?420:640,.14,'sine',.09,track===0?760:340);
+    var p=pos(angle,radius);burst(p.x,p.y,skin().orb,7,.55);
+  }
+  function crash(){
+    dead=true;state='over';runs++;combo=0;shield=0;tapHint.hidden=true;
+    var p=pos(angle,radius);
+    burst(p.x,p.y,'#ff5d8f',42,1.5);burst(p.x,p.y,skin().orb,30,1.2);
+    shake=reduced?0:9;
+    beep(240,.35,'sawtooth',.08,70);beep(120,.5,'triangle',.09,45);
+    if(score>best)best=score;
+    syncHud();
+    document.getElementById('finalScore').textContent=score;
+    document.getElementById('stDodged').textContent=dodged;
+    document.getElementById('stStars').textContent=starsGot;
+    document.getElementById('stCoins').textContent=runCoins;
+    document.getElementById('newBestTag').innerHTML=
+      (beatBest&&score>=best&&score>0)?'<span class="newbest">★ NEW BEST ★</span>':'';
+    document.getElementById('overKicker').textContent=
+      dodged>=40?'Untouchable!':dodged>=20?'So close to legendary':dodged>=10?'Great orbit':'Orbit broken';
+    document.getElementById('reviveBtn').style.display=revived?'none':'';
+    document.getElementById('bonusBtn').style.display=bonusClaimed?'none':'';
+    document.getElementById('overHint').textContent=revived
+      ?'Revive already used this run. One more orbit?'
+      :'Revive drops you back in with a 6-second shield that smashes shards.';
+    setTimeout(function(){
+      if(state==='over')document.getElementById('overOverlay').hidden=false;
+    },700);
+  }
+  function update(dt){
+    nowT+=dt;
+    if(state==='ready'){angle+=.55*dt;radius+=(RADII[1]-radius)*Math.min(1,dt*4);return;}
+    if(state!=='playing')return;
+
+    angle+=speed*dt;
+    radius+=(RADII[track]-radius)*Math.min(1,dt*11);
+    if(shield>0){shield-=dt;if(shield<0)shield=0;}
+
+    spawnT-=dt;
+    if(spawnT<=0){spawnEnemy();spawnT=Math.max(.52,1.02-dodged*.011)*(0.85+Math.random()*.35);}
+    starT-=dt;
+    if(starT<=0){spawnStar();starT=1.9+Math.random()*1.4;}
+
+    var p=pos(angle,radius);
+    trail.push({x:p.x,y:p.y,t:0});
+    if(trail.length>22)trail.shift();
+
+    /* enemies */
+    for(var i=enemies.length-1;i>=0;i--){
+      var e=enemies[i],diff=e.angle-angle;
+      /* collision */
+      if(Math.abs(diff)<0.125&&Math.abs(radius-RADII[e.track])<30){
+        if(shield>0){
+          var ep=pos(e.angle,RADII[e.track]);
+          burst(ep.x,ep.y,'#ff5d8f',26,1.2);burst(ep.x,ep.y,'#ffd166',14,.9);
+          combo++;score+=30;floatText(ep.x,ep.y-18,'SMASH +30','#ffd166');
+          beep(180,.16,'square',.07,90);
+          enemies.splice(i,1);syncHud();continue;
+        }
+        crash();return;
+      }
+      /* passed it */
+      if(!e.passed&&e.prevDiff>0&&diff<=0){
+        e.passed=true;dodged++;
+        var close=(e.track!==track)&&(nowT-lastSwitch<0.5);
+        if(close){
+          combo++;var bonus=15+combo*2;score+=10+bonus;
+          floatText(p.x,p.y-26,'CLOSE +'+(10+bonus),'#ff9e4f');
+          if(combo>=3)flash('COMBO ×'+combo+'!','#ff9e4f');
+          beep(760+combo*40,.12,'triangle',.1);
+        }else{
+          score+=10;
+          if(combo>0&&e.track===track)combo=0;
+        }
+        speed=Math.min(1.55+dodged*.038,3.55);
+        if(dodged%10===0){
+          addCoins(20);flash('LEVEL '+level()+'  ·  +20 coins','#ffd166');
+          beep(880,.2,'sine',.12);beep(1174,.24,'sine',.08);
+        }
+        if(score>best){best=score;beatBest=true;}
+        syncHud();
+      }
+      e.prevDiff=diff;
+      if(diff<-2.2)enemies.splice(i,1);
+    }
+    /* stars */
+    for(var j=stars.length-1;j>=0;j--){
+      var s=stars[j],sd=s.angle-angle;
+      if(Math.abs(sd)<0.17&&Math.abs(radius-RADII[s.track])<34){
+        var sp=pos(s.angle,RADII[s.track]);
+        starsGot++;score+=25;addCoins(3);
+        burst(sp.x,sp.y,'#ffd166',18,.9);
+        floatText(sp.x,sp.y-18,'★ +25','#ffd166');
+        beep(988,.12,'sine',.11);beep(1318,.16,'sine',.08);
+        if(score>best){best=score;beatBest=true;}
+        stars.splice(j,1);syncHud();continue;
+      }
+      if(sd<-2.2)stars.splice(j,1);
+    }
+    if(shield>0)syncHud();
+  }
+
+  /* ---------- ads (placeholder slots) ---------- */
+  var adTimerInt=null,adDone=null;
+  function showAd(kind,onDone){
+    var wasState=state;
+    state='ad';adDone=onDone;
+    document.getElementById('overOverlay').hidden=true;
+    document.getElementById('startOverlay').hidden=true;
+    document.getElementById('pauseOverlay').hidden=true;
+    document.getElementById('adPitch').textContent=(kind==='rewarded')
+      ?'This is the rewarded ad slot players watch on purpose — the one that pays best.'
+      :'This is the interstitial slot — a short skippable ad between runs.';
+    var box=document.getElementById('adBox'),close=document.getElementById('adClose'),
+        timer=document.getElementById('adTimer'),fill=document.getElementById('adBarFill');
+    box.hidden=false;close.disabled=true;
+    var total=(kind==='rewarded')?5:3,left=total;
+    function tick(){
+      timer.textContent=(kind==='rewarded'
+        ?(left>0?'Reward in '+left+'s':'Reward earned — tap ✕')
+        :(left>0?'Skip in '+left+'s':'Tap ✕ to play'));
+      fill.style.width=((total-left)/total*100)+'%';
+      if(left<=0){close.disabled=false;clearInterval(adTimerInt);}
+      left--;
+    }
+    tick();adTimerInt=setInterval(tick,1000);
+    box.dataset.wasState=wasState;
+  }
+  document.getElementById('adClose').addEventListener('click',function(){
+    document.getElementById('adBox').hidden=true;
+    var cb=adDone;adDone=null;
+    if(cb)cb();
+  });
+
+  /* ---------- buttons ---------- */
+  document.getElementById('playBtn').addEventListener('click',function(){beep(660,.1);startRun();});
+  document.getElementById('againBtn').addEventListener('click',function(){
+    if(runs>0&&runs%AD_CONFIG.interstitialEveryRuns===0)showAd('interstitial',startRun);
+    else startRun();
+  });
+  document.getElementById('reviveBtn').addEventListener('click',function(){
+    showAd('rewarded',function(){
+      revived=true;dead=false;shield=6;state='playing';tapHint.hidden=false;
+      enemies=enemies.filter(function(e){var d=e.angle-angle;return d<-0.4||d>1.5;});
+      flash('REVIVED!','#ffd166');beep(880,.2,'sine',.13);
+      syncHud();
+    });
+  });
+  document.getElementById('bonusBtn').addEventListener('click',function(){
+    showAd('rewarded',function(){
+      bonusClaimed=true;addCoins(40);state='over';
+      document.getElementById('bonusBtn').style.display='none';
+      document.getElementById('stCoins').textContent=runCoins;
+      document.getElementById('overOverlay').hidden=false;
+      flash('+40 COINS','#ffd166');beep(1046,.18,'sine',.12);syncHud();
+    });
+  });
+  document.getElementById('chestBtn').addEventListener('click',function(){
+    if(chestClaimed)return;
+    showAd('rewarded',function(){
+      chestClaimed=true;coins+=50;state='ready';
+      var b=document.getElementById('chestBtn');
+      b.disabled=true;b.textContent='✓ 50 coins claimed';
+      document.getElementById('startOverlay').hidden=false;
+      flash('+50 COINS','#ffd166');beep(1046,.18,'sine',.12);syncHud();
+    });
+  });
+  function pauseGame(){
+    if(state!=='playing')return;
+    state='paused';document.getElementById('pauseOverlay').hidden=false;
+  }
+  document.getElementById('pauseBtn').addEventListener('click',function(e){e.stopPropagation();pauseGame();});
+  document.getElementById('resumeBtn').addEventListener('click',function(){
+    document.getElementById('pauseOverlay').hidden=true;state='playing';beep(660,.09);
+  });
+  document.getElementById('restartBtn').addEventListener('click',startRun);
+
+  /* ---------- input ---------- */
+  stage.addEventListener('pointerdown',function(e){
+    if(e.target.closest('button')||e.target.closest('.overlay')||e.target.closest('.adbox'))return;
+    if(state==='playing')switchOrbit();
+  });
+  window.addEventListener('keydown',function(e){
+    if(e.code==='Space'||e.code==='Enter'||e.code==='ArrowUp'||e.code==='ArrowDown'){
+      if(state==='playing'){e.preventDefault();switchOrbit();}
+      else if(state==='ready'){e.preventDefault();startRun();}
+    }
+    if(e.code==='KeyP'||e.code==='Escape'){
+      if(state==='playing')pauseGame();
+      else if(state==='paused'){document.getElementById('pauseOverlay').hidden=true;state='playing';}
+    }
+  });
+
+  /* ---------- skins ---------- */
+  var skinsEl=document.getElementById('skins');
+  function renderSkins(){
+    skinsEl.innerHTML='';
+    SKINS.forEach(function(s,i){
+      var b=document.createElement('button');
+      b.className='skin'+(i===skinIdx?' sel':'')+(!owned[i]?' locked':'');
+      var sw=s.sw.map(function(c){return '<i style="background:'+c+'"></i>';}).join('');
+      b.innerHTML='<span class="sw">'+sw+'</span><div class="nm">'+s.name+'</div>'+
+        '<div class="pr">'+(owned[i]?(i===skinIdx?'In use':'Tap to use')
+          :'<span class="coin"></span>'+s.price+' coins')+'</div>';
+      b.addEventListener('click',function(){
+        if(owned[i]){skinIdx=i;beep(700,.09);}
+        else if(coins>=s.price){coins-=s.price;owned[i]=true;skinIdx=i;flash(s.name.toUpperCase()+' UNLOCKED!','#ffd166');beep(880,.18);syncHud();}
+        else{flash('Need '+(s.price-coins)+' more coins','#ff5d8f');beep(200,.12,'triangle',.08);}
+        renderSkins();
+      });
+      skinsEl.appendChild(b);
+    });
+  }
+  renderSkins();
+
+  /* ---------- drawing ---------- */
+  function drawStarShape(x,y,r,rot){
+    ctx.beginPath();
+    for(var i=0;i<10;i++){
+      var rr=(i%2===0)?r:r*.45,a=rot+i*Math.PI/5-Math.PI/2;
+      var px=x+Math.cos(a)*rr,py=y+Math.sin(a)*rr;
+      if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+    }
+    ctx.closePath();
+  }
+  function drawShard(x,y,rot,scale){
+    ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.scale(scale,scale);
+    ctx.beginPath();
+    ctx.moveTo(0,-19);ctx.lineTo(11,0);ctx.lineTo(0,19);ctx.lineTo(-11,0);ctx.closePath();
+    var g=ctx.createLinearGradient(0,-19,0,19);
+    g.addColorStop(0,'#ff8fab');g.addColorStop(.5,'#ff2e63');g.addColorStop(1,'#a4133c');
+    ctx.fillStyle=g;ctx.shadowColor='rgba(255,46,99,.8)';ctx.shadowBlur=16;ctx.fill();
+    ctx.shadowBlur=0;ctx.fillStyle='rgba(255,255,255,.75)';
+    ctx.beginPath();ctx.moveTo(0,-13);ctx.lineTo(4.5,0);ctx.lineTo(0,6);ctx.lineTo(-4.5,0);ctx.closePath();ctx.fill();
+    ctx.restore();
+  }
+  function frame(t){
+    requestAnimationFrame(frame);
+    var dt=Math.min(.033,lastT?(t-lastT)/1000:.016);lastT=t;
+    var showHud=(state==='playing');
+    if(hudEl.hidden===showHud)hudEl.hidden=!showHud;
+    update(dt);
+    var sx=cv.width/W,sy=cv.height/H;
+    ctx.setTransform(sx,0,0,sy,0,0);
+    ctx.clearRect(0,0,W,H);
+    if(shake>0){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=Math.pow(.001,dt);if(shake<.1)shake=0;}
+
+    /* bg stars */
+    bgStars.forEach(function(s){
+      ctx.save();ctx.globalAlpha=s.a*(0.7+0.3*Math.sin(nowT*2+s.x));
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();ctx.restore();
+    });
+
+    /* orbit rings */
+    RADII.forEach(function(r,idx){
+      ctx.save();
+      ctx.strokeStyle=(state==='playing'&&idx===track)?skin().ring:'rgba(255,255,255,.16)';
+      ctx.lineWidth=(state==='playing'&&idx===track)?2.4:1.6;
+      ctx.setLineDash([3,9]);ctx.lineDashOffset=-nowT*14*(idx===0?-1:1);
+      ctx.beginPath();ctx.arc(CX,CY,r,0,Math.PI*2);ctx.stroke();ctx.restore();
+    });
+
+    /* planet */
+    var pl=skin().planet;
+    var pg=ctx.createRadialGradient(CX-22,CY-26,8,CX,CY,64);
+    pg.addColorStop(0,pl[0]);pg.addColorStop(.55,pl[1]);pg.addColorStop(1,pl[2]);
+    ctx.save();
+    ctx.shadowColor=pl[0];ctx.shadowBlur=38;
+    ctx.fillStyle=pg;ctx.beginPath();ctx.arc(CX,CY,56,0,Math.PI*2);ctx.fill();
+    ctx.shadowBlur=0;ctx.clip();
+    ctx.fillStyle='rgba(255,255,255,.13)';
+    [[-18,-12,15],[20,14,11],[6,-30,8],[-30,22,9],[30,-16,7]].forEach(function(c){
+      ctx.beginPath();ctx.arc(CX+c[0],CY+c[1],c[2],0,Math.PI*2);ctx.fill();
+    });
+    ctx.fillStyle='rgba(0,0,0,.18)';
+    ctx.beginPath();ctx.ellipse(CX+34,CY+18,44,58,.5,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+    /* planet ring */
+    ctx.save();ctx.strokeStyle='rgba(255,209,102,.55)';ctx.lineWidth=4;
+    ctx.beginPath();ctx.ellipse(CX,CY+4,80,20,-.32,Math.PI*.08,Math.PI*.92);ctx.stroke();ctx.restore();
+
+    /* collectible stars */
+    stars.forEach(function(s){
+      var p=pos(s.angle,RADII[s.track]),pulse=1+Math.sin(nowT*6+s.angle)*.14;
+      ctx.save();ctx.shadowColor='rgba(255,209,102,.9)';ctx.shadowBlur=18;
+      ctx.fillStyle='#ffd166';drawStarShape(p.x,p.y,13*pulse,nowT*1.6);ctx.fill();ctx.restore();
+    });
+
+    /* enemy shards */
+    enemies.forEach(function(e){
+      var p=pos(e.angle,RADII[e.track]);
+      drawShard(p.x,p.y,nowT*2.4+e.spin,1+Math.sin(nowT*5+e.spin)*.07);
+    });
+
+    /* trail */
+    trail.forEach(function(tr,i){
+      tr.t+=dt;
+      ctx.save();ctx.globalAlpha=(i/trail.length)*.4;ctx.fillStyle=skin().orb;
+      ctx.beginPath();ctx.arc(tr.x,tr.y,3+9*(i/trail.length),0,Math.PI*2);ctx.fill();ctx.restore();
+    });
+
+    /* player orb */
+    if(!dead){
+      var p=pos(angle,radius);
+      if(shield>0){
+        ctx.save();ctx.strokeStyle='rgba(55,230,200,'+(0.55+0.35*Math.sin(nowT*9))+')';ctx.lineWidth=3;
+        ctx.shadowColor='#37e6c8';ctx.shadowBlur=18;
+        ctx.beginPath();ctx.arc(p.x,p.y,24+Math.sin(nowT*9)*2,0,Math.PI*2);ctx.stroke();ctx.restore();
+      }
+      var og=ctx.createRadialGradient(p.x-5,p.y-6,2,p.x,p.y,16);
+      og.addColorStop(0,'#ffffff');og.addColorStop(.35,skin().orb);og.addColorStop(1,skin().orb2);
+      ctx.save();ctx.shadowColor=skin().orb;ctx.shadowBlur=24;ctx.fillStyle=og;
+      ctx.beginPath();ctx.arc(p.x,p.y,14,0,Math.PI*2);ctx.fill();ctx.restore();
+    }
+
+    /* particles */
+    parts=parts.filter(function(pt){return pt.t<pt.life;});
+    parts.forEach(function(pt){
+      pt.t+=dt;pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.vx*=.985;pt.vy*=.985;
+      ctx.save();ctx.globalAlpha=Math.max(0,1-pt.t/pt.life);ctx.fillStyle=pt.c;
+      ctx.beginPath();ctx.arc(pt.x,pt.y,pt.s,0,Math.PI*2);ctx.fill();ctx.restore();
+    });
+    /* floating text */
+    floats=floats.filter(function(f){return f.t<.95;});
+    floats.forEach(function(f){
+      f.t+=dt;f.y-=44*dt;
+      ctx.save();ctx.globalAlpha=Math.max(0,1-f.t/.95);
+      ctx.font='900 20px ui-rounded,system-ui,sans-serif';ctx.textAlign='center';
+      ctx.fillStyle=f.color;ctx.shadowColor='rgba(0,0,0,.65)';ctx.shadowBlur=8;
+      ctx.fillText(f.text,f.x,f.y);ctx.restore();
+    });
+  }
+  resize();syncHud();
+  requestAnimationFrame(frame);
+  setTimeout(resize,60);setTimeout(resize,400);
+})();
+</script>
+</body>
+</html>
