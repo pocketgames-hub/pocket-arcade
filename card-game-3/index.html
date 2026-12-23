@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Card Game 3 — TriPeaks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --gold:#e8c476;--gold2:#b98a3e;--ink:#f4ecd9;--muted:#b9c9bd;
+    --cw:min(78px,9.3vw);--ch:calc(var(--cw)*1.42);
+    --bw:min(86px,20vw);--bh:calc(var(--bw)*1.42);
+  }
+  body{
+    margin:0;color:var(--ink);font-family:Manrope,system-ui,sans-serif;
+    background:
+      radial-gradient(1100px 620px at 50% -8%,#1d6b52 0%,#0e4534 46%,#07281e 78%,#041a13 100%);
+    min-height:100svh;
+    padding:14px 10px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    overflow-x:hidden;
+  }
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
+    background:radial-gradient(ellipse 90% 60% at 50% 42%,transparent 55%,rgba(0,0,0,.55) 100%)}
+  .wrap{max-width:900px;margin:0 auto;position:relative}
+
+  /* ---------- header ---------- */
+  header{text-align:center;margin:2px 0 10px}
+  .title{display:flex;align-items:center;justify-content:center;gap:12px}
+  .title svg{width:44px;height:30px;flex:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+  h1{font-family:Cinzel,serif;font-weight:800;font-size:clamp(30px,7vw,46px);letter-spacing:.14em;margin:0;
+    background:linear-gradient(180deg,#fff3d0,#e8c476 55%,#a87c33);-webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 0 0 transparent}
+  .sub{margin:3px 0 0;color:var(--muted);font-size:13.5px;font-weight:600;letter-spacing:.02em}
+  .sub b{color:var(--gold)}
+
+  /* ---------- stats ---------- */
+  .stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0 4px}
+  .chip{background:rgba(3,26,19,.62);border:1px solid rgba(232,196,118,.35);border-radius:999px;
+    padding:6px 14px;font-size:13px;font-weight:700;color:var(--muted);min-height:32px;display:flex;align-items:center;gap:6px}
+  .chip b{color:#fff;font-size:15px;font-variant-numeric:tabular-nums}
+  .chip.hot{border-color:#ffb84d;color:#ffd9a0;box-shadow:0 0 14px rgba(255,160,40,.35)}
+  .chip.hot b{color:#ffb84d}
+
+  #msg{min-height:24px;text-align:center;font-weight:800;font-size:15px;color:var(--gold);margin:6px 0 2px;
+    text-shadow:0 2px 8px rgba(0,0,0,.6)}
+
+  /* ---------- tableau ---------- */
+  .table{position:relative;margin:0 auto;width:calc(var(--cw)*10);height:calc(var(--ch)*2.58);max-width:96vw}
+  .peaks-bg{position:absolute;inset:-6% -3% 0;opacity:.16;pointer-events:none}
+  .slot{position:absolute;width:var(--cw);height:var(--ch);border:2px dashed rgba(232,196,118,.28);border-radius:9px}
+  .tcard{position:absolute;width:var(--cw);height:var(--ch);padding:0;border:0;background:none;cursor:pointer;
+    transition:transform .16s ease,filter .16s ease}
+  .tcard:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:10px}
+  .tcard.playable:hover{transform:translateY(-7px)}
+  .tcard.playable .card{box-shadow:0 0 0 2px rgba(232,196,118,.85),0 10px 20px rgba(0,0,0,.55)}
+  .tcard.hint{animation:hintPulse .45s ease-in-out 4}
+  @keyframes hintPulse{50%{transform:translateY(-10px) scale(1.06)}}
+  .tcard.shake{animation:shake .32s ease}
+  @keyframes shake{20%{transform:translateX(-4px)}45%{transform:translateX(4px)}70%{transform:translateX(-3px)}}
+  .tcard.flip .card{animation:flipIn .42s ease}
+  @keyframes flipIn{0%{transform:rotateY(90deg) scale(.94)}100%{transform:rotateY(0) scale(1)}}
+
+  /* ---------- cards ---------- */
+  .card{position:relative;width:100%;height:100%;border-radius:9px;overflow:hidden;
+    background:linear-gradient(160deg,#fffdf4,#f6ecd4 70%,#ecdcba);
+    box-shadow:0 5px 14px rgba(0,0,0,.5),inset 0 0 0 1px rgba(120,90,40,.35);
+    font-family:Georgia,'Times New Roman',serif;user-select:none}
+  .card.red{color:#b4232e}.card.black{color:#1d2733}
+  .corner{position:absolute;z-index:2;top:3px;left:5px;text-align:center;line-height:1;font-weight:700}
+  .corner .r{display:block;font-size:calc(var(--cw)*.30)}
+  .corner .s{display:block;font-size:calc(var(--cw)*.24)}
+  .corner.br{top:auto;left:auto;bottom:3px;right:5px;transform:rotate(180deg)}
+  .pips{position:absolute;inset:12% 14%}
+  .pip{position:absolute;transform:translate(-50%,-50%);font-size:calc(var(--cw)*.30);line-height:1}
+  .bigsuit{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+    font-size:calc(var(--cw)*.52);opacity:.92}
+  .ace{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--cw)*.78)}
+  .face{position:absolute;inset:15% 14%;border:2px solid var(--gold2);border-radius:7px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+    background:radial-gradient(circle at 50% 34%,#fff8e2,#f0dcab 75%)}
+  .face .crown{font-size:calc(var(--cw)*.30);color:var(--gold2);line-height:1}
+  .face .letter{font-family:Cinzel,serif;font-weight:800;font-size:calc(var(--cw)*.52);line-height:1.05}
+  .face .fsuit{font-size:calc(var(--cw)*.30);line-height:1}
+  @media (max-width:560px){
+    .pips{display:none}.bigsuit{display:flex}
+    .corner.br{display:none}
+    .corner .r{font-size:calc(var(--cw)*.40)}
+    .corner .s{font-size:calc(var(--cw)*.30)}
+  }
+  .card.back{background:
+      repeating-linear-gradient(45deg,rgba(232,196,118,.16) 0 2px,transparent 2px 9px),
+      repeating-linear-gradient(-45deg,rgba(232,196,118,.16) 0 2px,transparent 2px 9px),
+      linear-gradient(160deg,#274b8f,#16294f 70%,#0e1c38);
+    box-shadow:0 5px 14px rgba(0,0,0,.5),inset 0 0 0 3px #f6ecd4,inset 0 0 0 5px rgba(185,138,62,.8)}
+  .card.back::after{content:"▲▲▲";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    color:rgba(232,196,118,.85);font-size:calc(var(--cw)*.20);letter-spacing:.1em}
+
+  /* ---------- stock & waste ---------- */
+  .playrow{display:flex;align-items:flex-end;justify-content:center;gap:clamp(18px,6vw,54px);margin-top:14px}
+  .pile{text-align:center}
+  .pile label{display:block;margin-top:7px;font-size:11.5px;font-weight:800;letter-spacing:.16em;color:var(--muted);text-transform:uppercase}
+  .stockbtn{position:relative;width:var(--bw);height:var(--bh);padding:0;border:0;background:none;cursor:pointer;border-radius:11px}
+  .stockbtn .card{--cw:var(--bw)}
+  .stockbtn::before,.stockbtn::after{content:"";position:absolute;inset:0;border-radius:11px;background:#12294d;
+    box-shadow:inset 0 0 0 3px #e9dcbc;z-index:-1}
+  .stockbtn::before{transform:translate(4px,-4px)}
+  .stockbtn::after{transform:translate(8px,-8px)}
+  .stockbtn:disabled{cursor:default;opacity:.45}
+  .stockbtn.hint{animation:hintPulse .45s ease-in-out 4}
+  .stockbtn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+  .count{position:absolute;top:-10px;right:-10px;z-index:2;background:linear-gradient(180deg,#f3d48a,#c49a45);
+    color:#3a2a08;font-weight:800;font-size:14px;min-width:30px;height:30px;border-radius:999px;
+    display:flex;align-items:center;justify-content:center;padding:0 7px;box-shadow:0 4px 10px rgba(0,0,0,.5)}
+  .waste{width:var(--bw);height:var(--bh);position:relative}
+  .waste .card{--cw:var(--bw);border-radius:11px;box-shadow:0 0 0 2px rgba(232,196,118,.7),0 14px 28px rgba(0,0,0,.6)}
+  .needs{font-size:12.5px;color:var(--muted);font-weight:700;margin-top:2px;min-height:17px}
+  .needs b{color:#fff}
+
+  /* ---------- controls ---------- */
+  .controls{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+  .btn{appearance:none;border:1px solid rgba(232,196,118,.5);cursor:pointer;border-radius:999px;
+    background:rgba(3,26,19,.66);color:var(--ink);font:800 14.5px Manrope,sans-serif;
+    padding:11px 20px;min-height:44px;transition:transform .12s,background .12s}
+  .btn:hover{background:rgba(20,70,52,.85)}
+  .btn:active{transform:scale(.96)}
+  .btn:disabled{opacity:.38;cursor:default}
+  .btn.primary{background:linear-gradient(180deg,#f3d48a,#c49a45);color:#3a2a08;border-color:#f3d48a;
+    box-shadow:0 6px 18px rgba(196,154,69,.4)}
+  .btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+  .floatpts{position:fixed;z-index:40;font-weight:800;font-size:19px;color:#ffd97a;pointer-events:none;
+    text-shadow:0 2px 8px rgba(0,0,0,.8);animation:floatUp 1s ease-out forwards}
+  @keyframes floatUp{to{transform:translateY(-52px);opacity:0}}
+
+  /* ---------- overlays ---------- */
+  .overlay{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:18px;
+    background:rgba(2,14,10,.72);backdrop-filter:blur(4px)}
+  .overlay.show{display:flex}
+  .panel{background:linear-gradient(170deg,#11402f,#082a1f);border:1px solid rgba(232,196,118,.55);border-radius:20px;
+    max-width:420px;width:100%;padding:28px 26px;text-align:center;box-shadow:0 30px 70px rgba(0,0,0,.7);
+    animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes pop{from{transform:scale(.85);opacity:0}}
+  .panel h2{font-family:Cinzel,serif;font-size:31px;letter-spacing:.08em;margin:0 0 6px;color:var(--gold)}
+  .panel p{color:var(--muted);font-weight:600;line-height:1.55;margin:6px 0}
+  .panel .bigscore{font-size:44px;font-weight:800;color:#fff;margin:10px 0 2px;font-variant-numeric:tabular-nums}
+  .panel .row{display:flex;gap:9px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+  .panel ul{text-align:left;color:var(--ink);font-weight:600;line-height:1.65;padding-left:20px;margin:10px 0}
+  #confetti{position:fixed;inset:0;z-index:60;pointer-events:none}
+  @media (prefers-reduced-motion:reduce){
+    .tcard,.btn{transition:none}
+    .tcard.hint,.stockbtn.hint,.tcard.flip .card,.panel{animation:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title">
+      <svg viewBox="0 0 60 40" aria-hidden="true"><path d="M2 38 L18 8 L28 24 L38 4 L58 38 Z" fill="none" stroke="#e8c476" stroke-width="3" stroke-linejoin="round"/><path d="M34 12 L38 4 L42 12 L38 10 Z" fill="#fff3d0"/></svg>
+      <h1>TRIPEAKS</h1>
+      <svg viewBox="0 0 60 40" aria-hidden="true"><path d="M2 38 L22 4 L32 24 L42 8 L58 38 Z" fill="none" stroke="#e8c476" stroke-width="3" stroke-linejoin="round"/><path d="M18 12 L22 4 L26 12 L22 10 Z" fill="#fff3d0"/></svg>
+    </div>
+    <p class="sub">Clear all <b>three peaks</b> — play a card one higher or lower than the waste pile. Streaks pay big.</p>
+  </header>
+
+  <div class="stats">
+    <span class="chip">Score <b id="stScore">0</b></span>
+    <span class="chip" id="streakChip">Streak <b id="stStreak">0</b></span>
+    <span class="chip">Cards left <b id="stLeft">28</b></span>
+    <span class="chip">Time <b id="stTime">0:00</b></span>
+  </div>
+
+  <div id="msg" role="status" aria-live="polite"></div>
+
+  <div class="table" id="table">
+    <svg class="peaks-bg" viewBox="0 0 800 340" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 340 L150 60 L260 220 L400 20 L540 220 L650 60 L800 340 Z" fill="#e8c476"/>
+    </svg>
+  </div>
+
+  <div class="playrow">
+    <div class="pile">
+      <button class="stockbtn" id="stockBtn" aria-label="Draw from stock">
+        <span class="count" id="stockCount">23</span>
+        <div class="card back" id="stockCard"></div>
+      </button>
+      <label for="stockBtn">Stock · tap to draw</label>
+    </div>
+    <div class="pile">
+      <div class="waste" id="waste"></div>
+      <label>Waste pile</label>
+      <div class="needs" id="needs"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn primary" id="newBtn">↻ New game</button>
+    <button class="btn" id="undoBtn">↩ Undo</button>
+    <button class="btn" id="hintBtn">💡 Hint</button>
+    <button class="btn" id="soundBtn" aria-pressed="true">🔊 Sound</button>
+    <button class="btn" id="helpBtn">? How to play</button>
+  </div>
+</div>
+
+<div class="overlay" id="endOverlay">
+  <div class="panel">
+    <h2 id="endTitle">Peak Conquered!</h2>
+    <p id="endText"></p>
+    <div class="bigscore" id="endScore">0</div>
+    <p id="endDetail"></p>
+    <div class="row">
+      <button class="btn primary" id="againBtn">Play again</button>
+      <button class="btn" id="endUndoBtn">↩ Undo last move</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="helpOverlay">
+  <div class="panel">
+    <h2>How to Play</h2>
+    <ul>
+      <li>Tap a face-up card that is <b>one higher or one lower</b> than the waste pile. Kings and Aces wrap around.</li>
+      <li>Clearing cards flips the cards they were covering. Clear all three peaks to win.</li>
+      <li>Stuck? Tap the <b>stock</b> to draw a new waste card — but it resets your streak.</li>
+      <li>Longer streaks earn more points per card. Each peak cleared is worth <b>+50</b>, and leftover stock pays <b>+25</b> a card.</li>
+    </ul>
+    <div class="row"><button class="btn primary" id="helpClose">Got it</button></div>
+  </div>
+</div>
+
+<canvas id="confetti"></canvas>
+
+<script>
+(function(){
+  "use strict";
+  var SUITS=[{s:"♠",red:false,name:"spades"},{s:"♥",red:true,name:"hearts"},
+             {s:"♦",red:true,name:"diamonds"},{s:"♣",red:false,name:"clubs"}];
+  var RANKS=["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+  var PIPS={2:[[50,16],[50,84]],3:[[50,16],[50,50],[50,84]],
+    4:[[29,16],[71,16],[29,84],[71,84]],
+    5:[[29,16],[71,16],[50,50],[29,84],[71,84]],
+    6:[[29,16],[71,16],[29,50],[71,50],[29,84],[71,84]],
+    7:[[29,16],[71,16],[50,33],[29,50],[71,50],[29,84],[71,84]],
+    8:[[29,16],[71,16],[50,33],[29,50],[71,50],[50,67],[29,84],[71,84]],
+    9:[[29,13],[71,13],[29,37],[71,37],[50,50],[29,63],[71,63],[29,87],[71,87]],
+    10:[[29,13],[71,13],[50,25],[29,37],[71,37],[29,63],[71,63],[50,75],[29,87],[71,87]]};
+  // x in half-card units, row 0 = peaks, row 3 = base
+  var POS=[];
+  [3,9,15].forEach(function(x){POS.push({x:x,row:0})});
+  [2,4,8,10,14,16].forEach(function(x){POS.push({x:x,row:1})});
+  [1,3,5,7,9,11,13,15,17].forEach(function(x){POS.push({x:x,row:2})});
+  [0,2,4,6,8,10,12,14,16,18].forEach(function(x){POS.push({x:x,row:3})});
+
+  var $=function(id){return document.getElementById(id)};
+  var tableEl=$("table"),wasteEl=$("waste"),msgEl=$("msg");
+  var S=null,history=[],soundOn=true,audioCtx=null,msgTimer=null;
+
+  /* ---------- sound ---------- */
+  function tone(freq,dur,type,vol,delay,slideTo){
+    if(!soundOn)return;
+    try{
+      audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+      if(audioCtx.state==="suspended")audioCtx.resume();
+      var t=audioCtx.currentTime+(delay||0);
+      var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+      o.type=type||"sine";o.frequency.setValueAtTime(freq,t);
+      if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+      g.gain.setValueAtTime(vol||.12,t);
+      g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+      o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+dur+.02);
+    }catch(e){}
+  }
+  function sndPlay(streak){var base=440*Math.pow(1.059,Math.min(streak,12));
+    tone(base,.14,"triangle",.14);tone(base*1.5,.18,"sine",.1,.05);}
+  function sndDraw(){tone(320,.16,"sine",.09,0,560);}
+  function sndBad(){tone(150,.18,"square",.05);}
+  function sndPeak(){[523,659,784].forEach(function(f,i){tone(f,.22,"triangle",.13,i*.09)});}
+  function sndWin(){[523,659,784,1047,1319].forEach(function(f,i){tone(f,.34,"triangle",.14,i*.13)});}
+
+  /* ---------- game state ---------- */
+  function newGame(){
+    var deck=[];
+    SUITS.forEach(function(suit,si){for(var r=1;r<=13;r++)deck.push({rank:r,suit:si});});
+    for(var i=deck.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));
+      var t=deck[i];deck[i]=deck[j];deck[j]=t;}
+    var tableau=POS.map(function(p,i){
+      var c=deck[i];
+      return {rank:c.rank,suit:c.suit,x:p.x,row:p.row,removed:false,faceUp:p.row===3};
+    });
+    S={tableau:tableau,waste:deck[28],stock:deck.slice(29),
+       score:0,streak:0,best:0,moves:0,seconds:0,started:false,over:false,peaks:0};
+    history=[];
+    hideEnd();setMsg("Tap a glowing card — one higher or lower than the waste.");
+    render();
+  }
+  function snapshot(){history.push(JSON.stringify(S));if(history.length>120)history.shift();}
+  function coverers(card){
+    return S.tableau.filter(function(c){return c.row===card.row+1&&Math.abs(c.x-card.x)===1;});
+  }
+  function exposed(card){
+    return !card.removed&&coverers(card).every(function(c){return c.removed;});
+  }
+  function playable(card){
+    if(!card.faceUp||!exposed(card))return false;
+    var d=Math.abs(card.rank-S.waste.rank);
+    return d===1||d===12;
+  }
+  function anyPlayable(){return S.tableau.some(playable);}
+  function cardsLeft(){return S.tableau.filter(function(c){return !c.removed;}).length;}
+
+  /* ---------- rendering ---------- */
+  function cardHTML(c){
+    var suit=SUITS[c.suit],rank=RANKS[c.rank-1],cls=suit.red?"red":"black";
+    var inner='<div class="corner"><span class="r">'+rank+'</span><span class="s">'+suit.s+'</span></div>'+
+              '<div class="corner br"><span class="r">'+rank+'</span><span class="s">'+suit.s+'</span></div>';
+    if(c.rank===1)inner+='<div class="ace">'+suit.s+'</div>';
+    else if(c.rank>=11){
+      var crown=c.rank===13?"♛":(c.rank===12?"♕":"♞");
+      inner+='<div class="face"><span class="crown">'+crown+'</span><span class="letter">'+rank+
+             '</span><span class="fsuit">'+suit.s+'</span></div>';
+    }else{
+      inner+='<div class="bigsuit">'+suit.s+'</div><div class="pips">'+
+        PIPS[c.rank].map(function(p){
+          return '<span class="pip" style="left:'+p[0]+'%;top:'+p[1]+'%'+
+                 (p[1]>55?';transform:translate(-50%,-50%) rotate(180deg)':'')+'">'+suit.s+'</span>';
+        }).join("")+'</div>';
+    }
+    return '<div class="card '+cls+'">'+inner+'</div>';
+  }
+  function render(flipIds){
+    // clear old tableau cards (keep bg svg)
+    Array.prototype.slice.call(tableEl.querySelectorAll(".tcard,.slot")).forEach(function(el){el.remove();});
+    S.tableau.forEach(function(card,i){
+      if(card.removed){
+        if(card.row===0){
+          var slot=document.createElement("div");slot.className="slot";
+          slot.style.left="calc(var(--cw)*"+(card.x/2)+")";
+          slot.style.top="calc(var(--ch)*"+(card.row*0.52)+")";
+          tableEl.appendChild(slot);
+        }
+        return;
+      }
+      var b=document.createElement("button");
+      b.className="tcard"+(playable(card)?" playable":"")+
+                  (flipIds&&flipIds.indexOf(i)>=0?" flip":"");
+      b.style.left="calc(var(--cw)*"+(card.x/2)+")";
+      b.style.top="calc(var(--ch)*"+(card.row*0.52)+")";
+      b.style.zIndex=card.row+1;
+      b.dataset.i=i;
+      if(card.faceUp){
+        b.innerHTML=cardHTML(card);
+        b.setAttribute("aria-label",RANKS[card.rank-1]+" of "+SUITS[card.suit].name+
+          (playable(card)?", playable":""));
+      }else{
+        b.innerHTML='<div class="card back"></div>';
+        b.setAttribute("aria-label","Face down card");
+      }
+      b.addEventListener("click",function(){onCard(i,b);});
+      tableEl.appendChild(b);
+    });
+    wasteEl.innerHTML=cardHTML(S.waste);
+    $("stockCount").textContent=S.stock.length;
+    $("stockBtn").disabled=S.stock.length===0||S.over;
+    $("stockCard").style.visibility=S.stock.length?"visible":"hidden";
+    $("stScore").textContent=S.score;
+    $("stStreak").textContent=S.streak>1?"🔥 "+S.streak:S.streak;
+    $("streakChip").classList.toggle("hot",S.streak>=4);
+    $("stLeft").textContent=cardsLeft();
+    $("stTime").textContent=fmtTime(S.seconds);
+    $("undoBtn").disabled=history.length===0;
+    var lo=RANKS[((S.waste.rank+11)%13)],hi=RANKS[(S.waste.rank)%13];
+    $("needs").innerHTML="Play a <b>"+lo+"</b> or <b>"+hi+"</b>";
+  }
+  function fmtTime(s){return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2);}
+  function setMsg(t,sticky){
+    msgEl.textContent=t;clearTimeout(msgTimer);
+    if(!sticky)msgTimer=setTimeout(function(){msgEl.textContent="";},3400);
+  }
+  function floatPts(x,y,text){
+    var el=document.createElement("div");el.className="floatpts";el.textContent=text;
+    el.style.left=x+"px";el.style.top=y+"px";document.body.appendChild(el);
+    setTimeout(function(){el.remove();},1050);
+  }
+  function flyWasteFrom(rect){
+    var w=wasteEl.getBoundingClientRect();
+    var dx=rect.left+rect.width/2-(w.left+w.width/2);
+    var dy=rect.top+rect.height/2-(w.top+w.height/2);
+    wasteEl.style.transition="none";
+    wasteEl.style.transform="translate("+dx+"px,"+dy+"px) scale("+(rect.width/w.width)+")";
+    requestAnimationFrame(function(){requestAnimationFrame(function(){
+      wasteEl.style.transition="transform .28s cubic-bezier(.3,.8,.4,1)";
+      wasteEl.style.transform="";
+    });});
+  }
+
+  /* ---------- actions ---------- */
+  function onCard(i,el){
+    if(S.over)return;
+    var card=S.tableau[i];
+    if(!card.faceUp||!exposed(card)){
+      el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake");
+      sndBad();setMsg("That card is still covered.");return;
+    }
+    if(!playable(card)){
+      el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake");
+      sndBad();
+      var lo=RANKS[((S.waste.rank+11)%13)],hi=RANKS[(S.waste.rank)%13];
+      setMsg("Needs a "+lo+" or "+hi+" — that's a "+RANKS[card.rank-1]+".");
+      return;
+    }
+    snapshot();S.started=true;S.moves++;
+    var rect=el.getBoundingClientRect();
+    card.removed=true;S.waste={rank:card.rank,suit:card.suit};
+    S.streak++;S.best=Math.max(S.best,S.streak);
+    var pts=15+(S.streak-1)*10;S.score+=pts;
+    sndPlay(S.streak);
+    // flip newly uncovered
+    var flips=[];
+    S.tableau.forEach(function(c,ci){
+      if(!c.removed&&!c.faceUp&&exposed(c)){c.faceUp=true;flips.push(ci);}
+    });
+    var peaksNow=S.tableau.filter(function(c){return c.row===0&&c.removed;}).length;
+    var peakBonus=0;
+    if(peaksNow>S.peaks){peakBonus=50*(peaksNow-S.peaks);S.peaks=peaksNow;S.score+=peakBonus;}
+    render(flips);flyWasteFrom(rect);
+    floatPts(rect.left+rect.width/2-16,rect.top-6,"+"+pts);
+    if(peakBonus){
+      sndPeak();burst(70);
+      setMsg(peaksNow===3?"All three peaks cleared! +"+peakBonus
+                         :"⛰ Peak cleared! +"+peakBonus+" bonus");
+    }else if(S.streak===5)setMsg("🔥 Five-card streak — keep it rolling!");
+    else if(S.streak===10)setMsg("🔥🔥 Ten in a row! Huge points now.");
+    checkEnd();
+  }
+  function drawStock(){
+    if(S.over||!S.stock.length)return;
+    snapshot();S.started=true;S.moves++;
+    var rect=$("stockBtn").getBoundingClientRect();
+    S.waste=S.stock.pop();S.streak=0;
+    sndDraw();render();flyWasteFrom(rect);
+    if(!anyPlayable()&&S.stock.length)setMsg("No match — draw again or undo.");
+    checkEnd();
+  }
+  function checkEnd(){
+    if(cardsLeft()===0){
+      S.over=true;
+      var bonus=S.stock.length*25;S.score+=bonus;render();
+      sndWin();burst(220);
+      setTimeout(function(){showEnd(true,bonus);},650);
+    }else if(S.stock.length===0&&!anyPlayable()){
+      S.over=true;render();
+      setTimeout(function(){showEnd(false,0);},650);
+    }
+  }
+  function showEnd(won,bonus){
+    $("endTitle").textContent=won?"🏔 Peak Conquered!":"Out of Moves";
+    $("endText").textContent=won
+      ?"All three peaks cleared"+(bonus?" — plus "+bonus+" points for the "+S.stock.length+" cards left in stock.":".")
+      :"The stock is empty and nothing matches the waste. "+cardsLeft()+" cards still on the mountain.";
+    $("endScore").textContent=S.score;
+    $("endDetail").textContent="Best streak 🔥 "+S.best+" · "+S.moves+" moves · "+fmtTime(S.seconds);
+    $("endUndoBtn").style.display=history.length?"":"none";
+    $("endOverlay").classList.add("show");
+  }
+  function hideEnd(){$("endOverlay").classList.remove("show");}
+  function undo(){
+    if(!history.length)return;
+    S=JSON.parse(history.pop());hideEnd();
+    tone(520,.12,"triangle",.1,0,380);
+    setMsg("Undone.");render();
+  }
+  function hint(){
+    if(S.over)return;
+    var plays=S.tableau.map(function(c,i){return playable(c)?i:-1;}).filter(function(i){return i>=0;});
+    if(plays.length){
+      plays.forEach(function(i){
+        var el=tableEl.querySelector('.tcard[data-i="'+i+'"]');
+        if(el){el.classList.remove("hint");void el.offsetWidth;el.classList.add("hint");}
+      });
+      tone(880,.15,"sine",.1);setMsg(plays.length===1?"One card can play — it's bouncing.":plays.length+" cards can play.");
+    }else if(S.stock.length){
+      var sb=$("stockBtn");sb.classList.remove("hint");void sb.offsetWidth;sb.classList.add("hint");
+      tone(660,.15,"sine",.1);setMsg("Nothing matches — draw from the stock.");
+    }else setMsg("No moves left. Undo or start a new game.");
+  }
+
+  /* ---------- confetti ---------- */
+  var cvs=$("confetti"),ctx=cvs.getContext("2d"),parts=[],rafId=null;
+  function sizeCanvas(){cvs.width=innerWidth;cvs.height=innerHeight;}
+  addEventListener("resize",sizeCanvas);sizeCanvas();
+  function burst(n){
+    if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    var colors=["#e8c476","#fff3d0","#3fae82","#d64550","#7fb2e5"];
+    for(var i=0;i<n;i++)parts.push({
+      x:innerWidth/2+(Math.random()-.5)*innerWidth*.5,y:innerHeight*.28,
+      vx:(Math.random()-.5)*9,vy:-Math.random()*9-3,g:.32,
+      w:5+Math.random()*6,h:8+Math.random()*8,r:Math.random()*Math.PI,
+      vr:(Math.random()-.5)*.3,c:colors[i%colors.length],life:90+Math.random()*50});
+    if(!rafId)tickConfetti();
+  }
+  function tickConfetti(){
+    ctx.clearRect(0,0,cvs.width,cvs.height);
+    parts=parts.filter(function(p){return p.life>0&&p.y<innerHeight+30;});
+    parts.forEach(function(p){
+      p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.r+=p.vr;p.life--;
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);
+      ctx.globalAlpha=Math.min(1,p.life/40);ctx.fillStyle=p.c;
+      ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();
+    });
+    rafId=parts.length?requestAnimationFrame(tickConfetti):null;
+    if(!rafId)ctx.clearRect(0,0,cvs.width,cvs.height);
+  }
+
+  /* ---------- wire up ---------- */
+  $("stockBtn").addEventListener("click",drawStock);
+  $("newBtn").addEventListener("click",function(){tone(600,.12,"triangle",.1);newGame();});
+  $("againBtn").addEventListener("click",newGame);
+  $("undoBtn").addEventListener("click",undo);
+  $("endUndoBtn").addEventListener("click",undo);
+  $("hintBtn").addEventListener("click",hint);
+  $("soundBtn").addEventListener("click",function(){
+    soundOn=!soundOn;
+    this.textContent=soundOn?"🔊 Sound":"🔇 Muted";
+    this.setAttribute("aria-pressed",soundOn);
+    if(soundOn)tone(700,.12,"triangle",.1);
+  });
+  $("helpBtn").addEventListener("click",function(){$("helpOverlay").classList.add("show");});
+  $("helpClose").addEventListener("click",function(){$("helpOverlay").classList.remove("show");});
+  $("helpOverlay").addEventListener("click",function(e){if(e.target===this)this.classList.remove("show");});
+  document.addEventListener("keydown",function(e){
+    if(e.key===" "||e.key==="Enter"){
+      if(document.activeElement===document.body){e.preventDefault();drawStock();}
+    }else if(e.key==="u"||e.key==="U")undo();
+    else if(e.key==="h"||e.key==="H")hint();
+    else if(e.key==="n"||e.key==="N")newGame();
+  });
+  setInterval(function(){
+    if(S&&S.started&&!S.over){S.seconds++;$("stTime").textContent=fmtTime(S.seconds);}
+  },1000);
+
+  newGame();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,997 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Hangman Classics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  button { min-height: 2.25rem; }
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+  * { box-sizing: border-box; }
+  :root{
+    --bg:#ece0c8; --bg2:#e2d2ae; --panel:#f7efdb; --panel2:#efe3c6;
+    --ink:#2a2118; --muted:#7a6a50; --line:#cbb887;
+    --gold:#a87c1f; --gold2:#d4af37; --crimson:#8e2434; --green:#2e6b46;
+    --key:#fffaf0; --key-line:#c9b384; --key-ink:#33291b;
+    --shadow:0 18px 44px rgba(74,54,18,.25);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b0e22; --bg2:#121633; --panel:#171b3d; --panel2:#1e2349;
+      --ink:#f0e6cb; --muted:#a99e83; --line:#3a3f6e;
+      --gold:#d4af37; --gold2:#f2d67c; --crimson:#e0657a; --green:#6fce9a;
+      --key:#222859; --key-line:#454b85; --key-ink:#f0e6cb;
+      --shadow:0 22px 54px rgba(0,0,0,.55);
+    }
+  }
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"EB Garamond",Georgia,serif; color:var(--ink);
+    background:
+      radial-gradient(1100px 520px at 85% -10%, rgba(212,175,55,.20), transparent 60%),
+      radial-gradient(900px 600px at -10% 110%, rgba(142,36,52,.16), transparent 60%),
+      linear-gradient(160deg,var(--bg),var(--bg2));
+    min-height:100vh;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:14px 16px 30px}
+
+  /* ---------- top bar ---------- */
+  .topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .edition{display:flex;align-items:center;gap:10px;margin-right:auto}
+  .edition .rule{width:34px;height:1px;background:var(--gold)}
+  .edition span{font-family:Cinzel,serif;font-size:12px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);font-weight:700}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{
+    display:flex;align-items:baseline;gap:6px;padding:6px 12px;border:1px solid var(--line);
+    border-radius:999px;background:var(--panel);font-family:Inter,system-ui,sans-serif;
+  }
+  .chip small{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .chip b{font-size:16px;font-variant-numeric:tabular-nums}
+  .icon-btn{
+    width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--panel);
+    color:var(--gold);display:grid;place-items:center;cursor:pointer;padding:0;
+  }
+  .icon-btn svg{width:19px;height:19px}
+  .icon-btn:active{transform:scale(.94)}
+
+  /* ---------- controls ---------- */
+  .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .cats{display:flex;gap:7px;flex-wrap:wrap;flex:1 1 auto}
+  .cat{
+    font-family:Cinzel,serif;font-size:12px;font-weight:700;letter-spacing:.08em;
+    padding:9px 14px;border-radius:999px;border:1px solid var(--line);
+    background:transparent;color:var(--muted);cursor:pointer;transition:all .18s;
+  }
+  .cat:hover{color:var(--ink);border-color:var(--gold)}
+  .cat.on{
+    color:#241a05;border-color:transparent;
+    background:linear-gradient(160deg,var(--gold2),var(--gold));
+    box-shadow:0 6px 18px rgba(212,175,55,.35);
+  }
+  .seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+  .seg button{
+    border:0;background:transparent;color:var(--muted);cursor:pointer;padding:9px 14px;
+    font-family:Inter,system-ui,sans-serif;font-size:12.5px;font-weight:600;transition:all .18s;
+  }
+  .seg button.on{background:var(--crimson);color:#fff}
+  @media (prefers-color-scheme: dark){ .seg button.on{color:#1c0a10;background:var(--crimson)} }
+
+  /* ---------- layout ---------- */
+  .stage{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;align-items:start}
+  @media (max-width:860px){ .stage{grid-template-columns:1fr} }
+
+  /* ---------- scene ---------- */
+  .scene-card{
+    position:relative;border-radius:20px;overflow:hidden;box-shadow:var(--shadow);
+    border:1px solid rgba(212,175,55,.45);aspect-ratio:600/520;background:#0d1130;
+  }
+  @media (max-width:860px){ .scene-card{aspect-ratio:600/470} }
+  .scene-card svg.scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .scene-card canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .scene-card::after{
+    content:"";position:absolute;inset:0;pointer-events:none;border-radius:20px;
+    box-shadow:inset 0 0 90px rgba(0,0,0,.55), inset 0 0 0 1px rgba(242,214,124,.18);
+  }
+  .scene-card.shake{animation:shake .45s}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}45%{transform:translateX(6px)}70%{transform:translateX(-4px)}90%{transform:translateX(2px)}}
+  .lives{
+    position:absolute;top:12px;left:12px;z-index:3;display:flex;gap:5px;align-items:center;
+    background:rgba(10,12,34,.55);border:1px solid rgba(242,214,124,.35);
+    padding:7px 11px;border-radius:999px;backdrop-filter:blur(4px);
+  }
+  .lives small{font-family:Inter,sans-serif;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#e8d9a8;font-weight:600;margin-right:2px}
+  .pip{width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#d4af37);box-shadow:0 0 7px rgba(212,175,55,.8);transition:all .35s}
+  .pip.gone{background:#3a3f63;box-shadow:none;transform:scale(.75)}
+
+  /* figure parts */
+  .part{opacity:0;transform:translateY(-14px);transition:opacity .55s ease,transform .55s cubic-bezier(.2,1.4,.4,1);transform-box:fill-box;transform-origin:center}
+  .part.show{opacity:1;transform:translateY(0)}
+  #sway{transform-origin:350px 108px;animation:sway 5.5s ease-in-out infinite}
+  #sway.tense{animation-duration:2.6s}
+  @keyframes sway{0%,100%{transform:rotate(-1.1deg)}50%{transform:rotate(1.1deg)}}
+  .fog{animation:fogdrift 16s ease-in-out infinite alternate}
+  .fog.f2{animation-duration:23s;animation-direction:alternate-reverse}
+  @keyframes fogdrift{from{transform:translateX(-26px)}to{transform:translateX(26px)}}
+  .twinkle{animation:tw 3s ease-in-out infinite}
+  @keyframes tw{0%,100%{opacity:.25}50%{opacity:1}}
+  @media (prefers-reduced-motion: reduce){
+    #sway,.fog,.twinkle,.scene-card.shake{animation:none}
+    .part{transition:none}
+  }
+
+  /* ---------- right panel ---------- */
+  .panel{
+    background:linear-gradient(170deg,var(--panel),var(--panel2));
+    border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);
+    padding:20px 20px 18px;position:relative;overflow:hidden;
+  }
+  .panel::before{content:"";position:absolute;inset:7px;border:1px solid var(--line);border-radius:14px;pointer-events:none;opacity:.55}
+  .panel > *{position:relative}
+  .catline{display:flex;align-items:center;gap:10px;justify-content:center;text-align:center}
+  .catline .rule{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+  .catline .rule.r{background:linear-gradient(90deg,var(--gold),transparent)}
+  .catline h2{margin:0;font-family:Cinzel,serif;font-size:15px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);font-weight:900}
+  .clue{text-align:center;font-size:20px;font-style:italic;margin:8px 6px 2px;line-height:1.35}
+  .progress{text-align:center;font-family:Inter,sans-serif;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+
+  .word{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:20px 0 6px;min-height:58px;align-content:center}
+  .tile{
+    width:40px;height:52px;border-radius:8px;display:grid;place-items:center;
+    font-family:Cinzel,serif;font-size:26px;font-weight:900;
+    background:linear-gradient(170deg,var(--key),var(--panel2));
+    border:1px solid var(--key-line);border-bottom:3px solid var(--gold);
+    color:transparent;perspective:400px;
+  }
+  .tile.revealed{color:var(--ink);animation:flip .55s cubic-bezier(.2,1.3,.4,1)}
+  .tile.hinted{color:var(--crimson)}
+  .tile.missed-reveal{color:var(--crimson);border-bottom-color:var(--crimson)}
+  @keyframes flip{0%{transform:rotateX(88deg) scale(.9)}100%{transform:rotateX(0) scale(1)}}
+  .gap{width:20px}
+  .word.compact .tile{width:31px;height:44px;font-size:20px}
+  .word.compact .gap{width:12px}
+  @media (max-width:480px){
+    .tile{width:31px;height:44px;font-size:20px;border-radius:7px}
+    .gap{width:13px}
+    .word{gap:4px}
+    .clue{font-size:18px}
+  }
+
+  .status{text-align:center;font-size:18px;min-height:27px;margin:8px 0 2px}
+  .status b{color:var(--gold)}
+  .missed{text-align:center;font-family:Inter,sans-serif;font-size:12px;color:var(--muted);min-height:18px;letter-spacing:.06em}
+  .missed .m{color:var(--crimson);font-weight:700;text-decoration:line-through;margin:0 2px}
+
+  .actions{display:flex;gap:10px;justify-content:center;margin:14px 0 4px;flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;cursor:pointer;border-radius:999px;
+    font-family:Cinzel,serif;font-size:13px;font-weight:700;letter-spacing:.1em;
+    padding:11px 20px;transition:transform .15s,box-shadow .15s,opacity .15s;
+  }
+  .btn svg{width:16px;height:16px}
+  .btn:active{transform:scale(.96)}
+  .btn.gold{border:0;color:#241a05;background:linear-gradient(160deg,var(--gold2),var(--gold));box-shadow:0 8px 22px rgba(212,175,55,.35)}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+  .btn:disabled{opacity:.4;cursor:default;transform:none}
+
+  /* ---------- keyboard ---------- */
+  .kb{margin-top:16px;display:flex;flex-direction:column;gap:7px}
+  .kb-row{display:flex;gap:6px;justify-content:center}
+  .key{
+    flex:1 1 0;max-width:52px;height:50px;border-radius:10px;cursor:pointer;
+    font-family:Cinzel,serif;font-size:17px;font-weight:700;color:var(--key-ink);
+    background:linear-gradient(180deg,var(--key),var(--panel2));
+    border:1px solid var(--key-line);border-bottom:3px solid var(--key-line);
+    transition:all .15s;padding:0;
+  }
+  .key:hover:not(:disabled){border-color:var(--gold);transform:translateY(-2px)}
+  .key:active:not(:disabled){transform:translateY(1px)}
+  .key.good{background:linear-gradient(180deg,#3f8f5f,#2e6b46);color:#eafff1;border-color:#2e6b46}
+  .key.bad{background:transparent;color:var(--crimson);border-color:transparent;opacity:.45;text-decoration:line-through;box-shadow:inset 0 0 0 1px var(--line)}
+  .key:disabled{cursor:default}
+  @media (max-width:480px){ .key{height:46px;font-size:15px;border-radius:8px} .kb-row{gap:4px} }
+  .kb-note{text-align:center;font-family:Inter,sans-serif;font-size:11.5px;color:var(--muted);margin-top:10px}
+
+  /* ---------- end overlay ---------- */
+  .overlay{
+    position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:20px;
+    background:rgba(6,8,24,.66);backdrop-filter:blur(5px);
+  }
+  .overlay.open{display:grid}
+  .card{
+    max-width:440px;width:100%;text-align:center;border-radius:22px;padding:34px 30px 28px;
+    background:linear-gradient(170deg,var(--panel),var(--panel2));
+    border:1px solid var(--gold);box-shadow:0 30px 80px rgba(0,0,0,.5);
+    animation:rise .5s cubic-bezier(.2,1.3,.4,1);position:relative;
+  }
+  .card::before{content:"";position:absolute;inset:8px;border:1px solid var(--line);border-radius:16px;pointer-events:none}
+  @keyframes rise{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}
+  .card .laurel{color:var(--gold);display:flex;justify-content:center;margin-bottom:6px}
+  .card .laurel svg{width:54px;height:30px}
+  .card h3{margin:0;font-family:Cinzel,serif;font-size:30px;font-weight:900;letter-spacing:.06em}
+  .card .answer{font-family:Cinzel,serif;font-size:21px;font-weight:700;color:var(--gold);letter-spacing:.14em;margin:14px 0 4px;line-height:1.4}
+  .card p{font-size:18px;font-style:italic;color:var(--muted);margin:4px 0}
+  .card .earned{font-family:Inter,sans-serif;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:16px 0 20px}
+  .card .earned b{color:var(--ink);font-size:17px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="edition"><span class="rule"></span><span>Classics Edition</span><span class="rule"></span></div>
+    <div class="chips">
+      <div class="chip"><small>Score</small><b id="score">0</b></div>
+      <div class="chip"><small>Streak</small><b id="streak">0</b></div>
+      <div class="chip"><small>Won</small><b id="record">0 / 0</b></div>
+    </div>
+    <button class="icon-btn" id="soundBtn" aria-label="Toggle sound" title="Sound on/off">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><g id="soundWaves"><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></g></svg>
+    </button>
+  </div>
+
+  <div class="controls">
+    <div class="cats" id="cats" role="group" aria-label="Category"></div>
+    <div class="seg" id="diffSeg" role="group" aria-label="Difficulty">
+      <button data-diff="story">Story · 8</button>
+      <button data-diff="classic" class="on">Classic · 7</button>
+      <button data-diff="gallows">Gallows · 6</button>
+    </div>
+  </div>
+
+  <div class="stage">
+    <!-- ================= SCENE ================= -->
+    <div class="scene-card" id="sceneCard">
+      <svg class="scene" viewBox="0 0 600 520" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A gentleman beneath the gallows on a moonlit hill">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#0a0e2e"/><stop offset=".45" stop-color="#1b2150"/>
+            <stop offset=".78" stop-color="#3a2c5e"/><stop offset="1" stop-color="#5c3358"/>
+          </linearGradient>
+          <radialGradient id="moonGlow" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#fff3c4" stop-opacity=".85"/>
+            <stop offset=".45" stop-color="#f2d67c" stop-opacity=".28"/>
+            <stop offset="1" stop-color="#f2d67c" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="moonFace" cx=".38" cy=".34" r=".85">
+            <stop offset="0" stop-color="#fffbe8"/><stop offset=".7" stop-color="#f5e3ac"/><stop offset="1" stop-color="#dec27e"/>
+          </radialGradient>
+          <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#4a2f1c"/><stop offset=".35" stop-color="#6f4a2a"/>
+            <stop offset=".6" stop-color="#54371f"/><stop offset="1" stop-color="#38220f"/>
+          </linearGradient>
+          <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#232a52"/><stop offset="1" stop-color="#0c0f28"/>
+          </linearGradient>
+          <linearGradient id="coat" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#2b2350"/><stop offset=".5" stop-color="#171233"/><stop offset="1" stop-color="#0d0a24"/>
+          </linearGradient>
+          <filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
+          <g id="pine">
+            <path d="M0,-64 L13,-34 L6,-34 L17,-8 L8,-8 L20,20 L-20,20 L-8,-8 L-17,-8 L-6,-34 L-13,-34 Z" fill="#0e1233"/>
+            <rect x="-2.5" y="20" width="5" height="12" fill="#0a0d26"/>
+          </g>
+        </defs>
+
+        <rect width="600" height="520" fill="url(#sky)"/>
+        <g id="stars" fill="#ffeec0"></g>
+
+        <circle cx="472" cy="96" r="104" fill="url(#moonGlow)"/>
+        <circle cx="472" cy="96" r="40" fill="url(#moonFace)"/>
+        <circle cx="458" cy="84" r="7" fill="#e6cd8d" opacity=".7"/>
+        <circle cx="486" cy="108" r="5" fill="#e6cd8d" opacity=".6"/>
+        <circle cx="478" cy="76" r="4" fill="#e6cd8d" opacity=".55"/>
+        <ellipse cx="430" cy="118" rx="58" ry="11" fill="#141a44" opacity=".55" filter="url(#soft)"/>
+        <ellipse cx="520" cy="66" rx="46" ry="9" fill="#141a44" opacity=".45" filter="url(#soft)"/>
+
+        <!-- distant ridge + castle -->
+        <path d="M0,352 L90,296 L170,332 L268,278 L360,326 L452,288 L540,330 L600,306 L600,520 L0,520 Z" fill="#1a2050" opacity=".85"/>
+        <g fill="#12173e">
+          <rect x="66" y="252" width="17" height="52"/><rect x="92" y="236" width="21" height="68"/>
+          <rect x="120" y="258" width="15" height="46"/>
+          <path d="M62,252 L74,232 L87,252 Z"/><path d="M88,236 L102,212 L117,236 Z"/><path d="M117,258 L127,241 L138,258 Z"/>
+        </g>
+        <rect x="99" y="252" width="6" height="9" fill="#ffd970" opacity=".95"/>
+        <rect x="71" y="268" width="5" height="8" fill="#ffd970" opacity=".8"/>
+        <rect x="124" y="272" width="5" height="7" fill="#ffd970" opacity=".7"/>
+
+        <!-- pines -->
+        <use href="#pine" transform="translate(38,398) scale(1.25)"/>
+        <use href="#pine" transform="translate(88,414) scale(.9)"/>
+        <use href="#pine" transform="translate(548,404) scale(1.35)"/>
+        <use href="#pine" transform="translate(500,424) scale(.85)"/>
+        <use href="#pine" transform="translate(140,428) scale(.65)"/>
+        <use href="#pine" transform="translate(452,436) scale(.6)"/>
+
+        <!-- hill -->
+        <path d="M0,452 Q200,404 340,430 Q500,458 600,438 L600,520 L0,520 Z" fill="url(#hill)"/>
+        <ellipse cx="300" cy="470" rx="250" ry="26" fill="#f2d67c" opacity=".07" filter="url(#soft)"/>
+
+        <!-- gallows -->
+        <g>
+          <rect x="118" y="438" width="330" height="15" rx="3" fill="url(#wood)"/>
+          <rect x="104" y="453" width="358" height="13" rx="3" fill="url(#wood)" opacity=".92"/>
+          <g stroke="#2c1a0c" stroke-width="1.6" opacity=".55">
+            <path d="M126,445 H440"/><path d="M112,459 H454"/>
+          </g>
+          <g fill="#c9a24d"><circle cx="140" cy="445" r="2.6"/><circle cx="428" cy="445" r="2.6"/><circle cx="128" cy="459" r="2.6"/><circle cx="442" cy="459" r="2.6"/></g>
+          <rect x="158" y="86" width="27" height="356" rx="4" fill="url(#wood)"/>
+          <rect x="150" y="74" width="252" height="26" rx="5" fill="url(#wood)"/>
+          <path d="M185,196 L272,100 L288,116 L196,214 Z" fill="url(#wood)"/>
+          <g stroke="#2c1a0c" stroke-width="1.7" opacity=".5" fill="none">
+            <path d="M166,110 V420"/><path d="M176,100 V430"/>
+            <path d="M162,84 H392"/><path d="M162,92 H388"/>
+          </g>
+          <g fill="#e8c96a"><circle cx="171" cy="87" r="3.4"/><circle cx="196" cy="205" r="3"/><circle cx="280" cy="108" r="3"/></g>
+          <path d="M150,74 h252 v6 h-252 Z" fill="#f2d67c" opacity=".14"/>
+          <!-- lantern on post -->
+          <g>
+            <path d="M158,150 h-20" stroke="#2c1a0c" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="132" cy="176" r="30" fill="url(#moonGlow)"/>
+            <path d="M124,158 h16 l3,6 v22 l-3,6 h-16 l-3,-6 v-22 Z" fill="#241a08" stroke="#c9a24d" stroke-width="2"/>
+            <rect x="127" y="166" width="10" height="18" rx="4" fill="#ffd970"/>
+            <circle cx="132" cy="175" r="3.6" fill="#fff3c4"/>
+          </g>
+        </g>
+
+        <!-- swaying rope + gentleman -->
+        <g id="sway">
+          <g class="part" id="p-rope">
+            <path d="M350,100 V158" stroke="#c8a86a" stroke-width="5" stroke-linecap="round"/>
+            <path d="M350,100 V158" stroke="#8a6d38" stroke-width="5" stroke-dasharray="4 5" stroke-linecap="round"/>
+            <ellipse cx="350" cy="172" rx="17" ry="21" fill="none" stroke="#c8a86a" stroke-width="5"/>
+            <ellipse cx="350" cy="172" rx="17" ry="21" fill="none" stroke="#8a6d38" stroke-width="5" stroke-dasharray="4 6"/>
+            <circle cx="350" cy="152" r="6" fill="#a8843f"/>
+          </g>
+
+          <g class="part" id="p-armL">
+            <path d="M330,246 Q296,272 288,312" fill="none" stroke="url(#coat)" stroke-width="19" stroke-linecap="round"/>
+            <circle cx="287" cy="318" r="9" fill="#e8c39a"/>
+          </g>
+          <g class="part" id="p-armR">
+            <path d="M370,246 Q404,272 412,312" fill="none" stroke="url(#coat)" stroke-width="19" stroke-linecap="round"/>
+            <circle cx="413" cy="318" r="9" fill="#e8c39a"/>
+          </g>
+          <g class="part" id="p-legL">
+            <path d="M338,330 L330,402" stroke="#14102e" stroke-width="21" stroke-linecap="round"/>
+            <ellipse cx="324" cy="410" rx="17" ry="7.5" fill="#0a0820"/>
+            <path d="M310,407 q14,-5 28,0" stroke="#d4af37" stroke-width="2" fill="none" opacity=".7"/>
+          </g>
+          <g class="part" id="p-legR">
+            <path d="M362,330 L370,402" stroke="#14102e" stroke-width="21" stroke-linecap="round"/>
+            <ellipse cx="378" cy="410" rx="17" ry="7.5" fill="#0a0820"/>
+            <path d="M364,407 q14,-5 28,0" stroke="#d4af37" stroke-width="2" fill="none" opacity=".7"/>
+          </g>
+
+          <g class="part" id="p-body">
+            <path d="M322,232 Q350,220 378,232 L388,338 Q374,352 362,340 L356,306 L350,344 L344,306 L338,340 Q326,352 312,338 Z" fill="url(#coat)"/>
+            <path d="M336,230 L350,272 L364,230 Q350,224 336,230 Z" fill="#f3e9cf"/>
+            <path d="M350,238 l-13,-7 v14 Z M350,238 l13,-7 v14 Z" fill="#8e2434"/>
+            <circle cx="350" cy="238" r="3.4" fill="#6d1626"/>
+            <g fill="#e8c96a"><circle cx="350" cy="284" r="3"/><circle cx="350" cy="300" r="3"/></g>
+            <path d="M322,232 Q350,220 378,232" fill="none" stroke="#f2d67c" stroke-width="2" opacity=".45"/>
+            <rect x="366" y="258" width="12" height="9" rx="2" fill="#f3e9cf" transform="rotate(8 372 262)"/>
+          </g>
+
+          <g class="part" id="p-head">
+            <circle cx="350" cy="198" r="27" fill="#eec9a2"/>
+            <circle cx="350" cy="198" r="27" fill="none" stroke="#f2d67c" stroke-width="1.6" opacity=".35"/>
+            <path d="M327,204 Q332,230 350,232 Q368,230 373,204 Q365,220 350,220 Q335,220 327,204 Z" fill="#5a4632"/>
+            <g id="faceAlive">
+              <circle cx="340" cy="196" r="3" fill="#241a12"/><circle cx="360" cy="196" r="3" fill="#241a12"/>
+              <path d="M334,188 q6,-4 12,-1 M354,187 q6,-3 12,1" stroke="#4a3620" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+              <path d="M343,212 q7,4 14,0" stroke="#8a5a3a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+            </g>
+            <g id="faceGone" style="display:none" stroke="#241a12" stroke-width="3" stroke-linecap="round">
+              <path d="M335,191 l10,10 M345,191 l-10,10"/><path d="M355,191 l10,10 M365,191 l-10,10"/>
+              <path d="M342,214 q8,-5 16,0" fill="none"/>
+            </g>
+          </g>
+
+          <g class="part" id="p-hat">
+            <ellipse cx="350" cy="176" rx="42" ry="9" fill="#100c28"/>
+            <path d="M326,176 L330,128 Q350,118 370,128 L374,176 Q350,186 326,176 Z" fill="#171233"/>
+            <path d="M328,162 Q350,172 372,162 L373,176 Q350,186 327,176 Z" fill="#8e2434"/>
+            <path d="M330,128 Q350,118 370,128" fill="none" stroke="#f2d67c" stroke-width="2" opacity=".5"/>
+          </g>
+        </g>
+
+        <!-- fog -->
+        <g fill="#cfd6ff" filter="url(#soft)">
+          <ellipse class="fog" cx="150" cy="462" rx="150" ry="17" opacity=".20"/>
+          <ellipse class="fog f2" cx="440" cy="486" rx="180" ry="19" opacity=".16"/>
+          <ellipse class="fog" cx="300" cy="438" rx="120" ry="12" opacity=".12"/>
+        </g>
+        <!-- grass tufts -->
+        <g stroke="#39406e" stroke-width="2.4" stroke-linecap="round" fill="none">
+          <path d="M70,486 q3,-14 8,-20 M80,487 q0,-15 -5,-22 M90,486 q5,-12 12,-17"/>
+          <path d="M492,492 q3,-14 8,-20 M502,493 q0,-15 -5,-22 M512,492 q5,-12 12,-17"/>
+          <path d="M250,500 q3,-12 8,-18 M260,501 q0,-13 -5,-20"/>
+        </g>
+      </svg>
+      <canvas id="fx"></canvas>
+      <div class="lives" id="lives" aria-label="Chances remaining"><small>Chances</small></div>
+    </div>
+
+    <!-- ================= PANEL ================= -->
+    <div class="panel">
+      <div class="catline"><span class="rule"></span><h2 id="catName">Great Books</h2><span class="rule r"></span></div>
+      <p class="clue" id="clue"></p>
+      <div class="progress" id="progress"></div>
+
+      <div class="word" id="word" aria-label="Hidden word"></div>
+      <p class="status" id="status" aria-live="polite"></p>
+      <div class="missed" id="missed"></div>
+
+      <div class="actions">
+        <button class="btn ghost" id="hintBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 1 3.5 10.9c-.7.5-1 1.2-1 2.1h-5c0-.9-.3-1.6-1-2.1A6 6 0 0 1 12 3z"/></svg>
+          <span id="hintLabel">Hint · −40</span>
+        </button>
+        <button class="btn gold" id="newBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>
+          New Word
+        </button>
+      </div>
+
+      <div class="kb" id="kb" role="group" aria-label="Letter keyboard"></div>
+      <p class="kb-note">Tap a letter — or type on your keyboard.</p>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+  <div class="card">
+    <div class="laurel">
+      <svg viewBox="0 0 64 34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M6 4 Q4 22 20 30"/><path d="M58 4 Q60 22 44 30"/>
+        <path d="M8 10 l-5-2 M9 18 l-6-1 M13 25 l-6 1 M56 10 l5-2 M55 18 l6-1 M51 25 l6 1"/>
+        <path d="M32 6 l2.4 5 5.4.7-4 3.8 1 5.4-4.8-2.6-4.8 2.6 1-5.4-4-3.8 5.4-.7z" fill="currentColor" stroke="none"/>
+      </svg>
+    </div>
+    <h3 id="endTitle">Splendid!</h3>
+    <div class="answer" id="endWord"></div>
+    <p id="endClue"></p>
+    <div class="earned" id="endEarned"></div>
+    <button class="btn gold" id="nextBtn">Next Word</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var BANK = {
+    "Great Books": [
+      ["PRIDE AND PREJUDICE","Jane Austen's comedy of manners and mistaken first impressions"],
+      ["MOBY DICK","Captain Ahab hunts the great white whale"],
+      ["GREAT EXPECTATIONS","Dickens' tale of Pip and the mysterious Miss Havisham"],
+      ["JANE EYRE","A governess, a brooding master, and a secret in the attic"],
+      ["THE ODYSSEY","Homer's epic voyage home from the Trojan War"],
+      ["WAR AND PEACE","Tolstoy's vast saga of Russia under Napoleon"],
+      ["DRACULA","Bram Stoker's count sails for England"],
+      ["FRANKENSTEIN","Mary Shelley's creature begs for a companion"],
+      ["LITTLE WOMEN","Four sisters grow up in Civil War-era Massachusetts"],
+      ["THE GREAT GATSBY","Jazz Age parties and a green light across the bay"],
+      ["TREASURE ISLAND","Young Jim Hawkins and Long John Silver"],
+      ["A TALE OF TWO CITIES","Dickens between London and revolutionary Paris"],
+      ["WUTHERING HEIGHTS","Heathcliff and Catherine on the Yorkshire moors"],
+      ["THE TIME MACHINE","H. G. Wells sends a traveler to the far future"],
+      ["SHERLOCK HOLMES","The consulting detective of 221B Baker Street"],
+      ["ALICE IN WONDERLAND","Down the rabbit hole with the Cheshire Cat"],
+      ["THE JUNGLE BOOK","Mowgli, Baloo, and the law of the jungle"],
+      ["BRAVE NEW WORLD","Huxley's chilling vision of a engineered future"],
+      ["CRIME AND PUNISHMENT","Raskolnikov and the weight of a terrible deed"],
+      ["DON QUIXOTE","The knight of La Mancha tilts at windmills"],
+      ["LES MISERABLES","Jean Valjean, Javert, and the barricades of Paris"],
+      ["THE SCARLET LETTER","Hester Prynne in Puritan Boston"],
+      ["HEART OF DARKNESS","Conrad's journey upriver toward Kurtz"],
+      ["THE COUNT OF MONTE CRISTO","Edmond Dantès plots an exquisite revenge"]
+    ],
+    "Silver Screen": [
+      ["CASABLANCA","\"Here's looking at you, kid\" — 1942"],
+      ["CITIZEN KANE","Orson Welles and the mystery of Rosebud"],
+      ["THE WIZARD OF OZ","Follow the yellow brick road, 1939"],
+      ["GONE WITH THE WIND","Scarlett O'Hara and the burning of Atlanta"],
+      ["SINGIN IN THE RAIN","Gene Kelly dances through a downpour"],
+      ["PSYCHO","Hitchcock, a motel, and that shower scene"],
+      ["VERTIGO","Hitchcock's dizzying tale of obsession"],
+      ["REAR WINDOW","A photographer watches his neighbors"],
+      ["THE GODFATHER","An offer you can't refuse"],
+      ["STAR WARS","A long time ago in a galaxy far, far away"],
+      ["JAWS","You're gonna need a bigger boat"],
+      ["ROCKY","The Italian Stallion goes the distance"],
+      ["ALIEN","In space, no one can hear you scream"],
+      ["BACK TO THE FUTURE","88 miles per hour in a DeLorean"],
+      ["JURASSIC PARK","Life, uh, finds a way"],
+      ["TITANIC","A ship, an iceberg, and a love story"],
+      ["THE SOUND OF MUSIC","The hills are alive in Salzburg"],
+      ["MARY POPPINS","A spoonful of sugar helps the medicine go down"],
+      ["BEN HUR","Chariot races in ancient Rome"],
+      ["SPARTACUS","The gladiator who led a slave revolt"],
+      ["LAWRENCE OF ARABIA","Epic desert adventure with Peter O'Toole"],
+      ["THE MALTESE FALCON","Bogart hunts a jewel-encrusted bird"],
+      ["SUNSET BOULEVARD","Norma Desmond is ready for her close-up"],
+      ["DOUBLE INDEMNITY","Film noir insurance fraud, Wilder style"]
+    ],
+    "Grand Tour": [
+      ["PARIS","City of Light, home of the Eiffel Tower"],
+      ["VENICE","Canals, gondolas, and St. Mark's Square"],
+      ["KYOTO","Japan's ancient capital of temples and gardens"],
+      ["CAIRO","Gateway to the pyramids of Giza"],
+      ["REYKJAVIK","Iceland's capital under the northern lights"],
+      ["MARRAKESH","Morocco's red city of souks and spice"],
+      ["ISTANBUL","Where Europe meets Asia across the Bosphorus"],
+      ["BUENOS AIRES","Argentina's capital of tango"],
+      ["NEW ORLEANS","Jazz, gumbo, and the French Quarter"],
+      ["SAN FRANCISCO","Fog, hills, and the Golden Gate"],
+      ["CAPE TOWN","Beneath Table Mountain in South Africa"],
+      ["SYDNEY","Its opera house sails over the harbor"],
+      ["ATHENS","The Acropolis crowns this Greek capital"],
+      ["LISBON","Portugal's tram-rattling coastal capital"],
+      ["PRAGUE","City of a hundred spires"],
+      ["VIENNA","Waltzes, coffee houses, and imperial palaces"],
+      ["HAVANA","Cuba's capital of classic cars and salsa"],
+      ["MUMBAI","India's Bollywood capital on the Arabian Sea"],
+      ["BANGKOK","Thailand's temple-filled capital"],
+      ["AMSTERDAM","Canals, bicycles, and tulips"],
+      ["EDINBURGH","Scotland's castle-crowned capital"],
+      ["QUEBEC CITY","French-speaking walled city in Canada"],
+      ["RIO DE JANEIRO","Carnival beneath Sugarloaf Mountain"],
+      ["MOUNT EVEREST","The highest summit on Earth"]
+    ],
+    "Wild Earth": [
+      ["ELEPHANT","The largest land animal, with a trunk for a nose"],
+      ["GIRAFFE","The tallest animal, browsing the treetops"],
+      ["PENGUIN","Flightless Antarctic bird in a tuxedo"],
+      ["OCTOPUS","Eight arms and three hearts"],
+      ["BUTTERFLY","It begins life as a caterpillar"],
+      ["CHAMELEON","The lizard that changes color"],
+      ["HIPPOPOTAMUS","River horse of Africa"],
+      ["KANGAROO","Australia's hopping marsupial"],
+      ["PORCUPINE","Covered in quills, best left alone"],
+      ["FIREFLY","A beetle that carries its own lantern"],
+      ["SEAHORSE","The fish where fathers carry the babies"],
+      ["ARMADILLO","Armored mammal of the Americas"],
+      ["PLATYPUS","Egg-laying mammal with a duck's bill"],
+      ["SNOW LEOPARD","Ghost cat of the Himalayas"],
+      ["BALD EAGLE","America's white-headed national bird"],
+      ["GIANT PANDA","China's bamboo-munching bear"],
+      ["POLAR BEAR","Arctic hunter on the sea ice"],
+      ["REDWOOD","Among the tallest trees on Earth"],
+      ["WATERFALL","A river takes the plunge"],
+      ["VOLCANO","A mountain that erupts"],
+      ["GLACIER","A slow river of ice"],
+      ["RAINFOREST","The Amazon is the largest of these"],
+      ["CORAL REEF","Underwater cities built by tiny polyps"],
+      ["NORTHERN LIGHTS","Aurora borealis dancing in polar skies"]
+    ],
+    "Science & Invention": [
+      ["TELESCOPE","Galileo pointed one at the moons of Jupiter"],
+      ["MICROSCOPE","It reveals the world too small to see"],
+      ["ELECTRICITY","Lightning, tamed for the home"],
+      ["GRAVITY","Newton, an apple, and why things fall"],
+      ["EVOLUTION","Darwin's theory of descent with modification"],
+      ["TELEPHONE","Bell's 1876 call: \"Mr. Watson, come here\""],
+      ["AIRPLANE","The Wright brothers at Kitty Hawk, 1903"],
+      ["BICYCLE","Two wheels and a chain"],
+      ["LIGHT BULB","Edison's practical incandescent lamp"],
+      ["STEAM ENGINE","It powered the Industrial Revolution"],
+      ["PRINTING PRESS","Gutenberg's movable-type revolution"],
+      ["COMPASS","Its needle always seeks north"],
+      ["THERMOMETER","It measures how hot or cold"],
+      ["VACCINE","Jenner, cowpox, and the end of smallpox"],
+      ["PENICILLIN","Fleming's moldy dish changed medicine"],
+      ["RELATIVITY","Einstein's E equals mc squared"],
+      ["GALAXY","The Milky Way is ours"],
+      ["BLACK HOLE","Gravity so strong even light can't escape"],
+      ["SOLAR SYSTEM","Eight planets around one star"],
+      ["OXYGEN","The gas we breathe to live"],
+      ["HYDROGEN","The lightest, most abundant element"],
+      ["PHOTOSYNTHESIS","How plants turn sunlight into food"],
+      ["DINOSAUR","Terrible lizards of the ancient Earth"],
+      ["MAGNETISM","The invisible force behind the compass"]
+    ],
+    "Fine Dining": [
+      ["CROISSANT","Flaky, buttery French breakfast pastry"],
+      ["SPAGHETTI","Long Italian noodles, twirled on a fork"],
+      ["CHOCOLATE","Made from cacao, beloved everywhere"],
+      ["AVOCADO","Green gold for toast and guacamole"],
+      ["PINEAPPLE","Spiky tropical fruit with a crown"],
+      ["STRAWBERRY","Red summer berry with seeds outside"],
+      ["BLUEBERRY","Tiny blue fruit for muffins and pancakes"],
+      ["CINNAMON","Warm spice from tree bark"],
+      ["VANILLA","Prized pods from an orchid"],
+      ["ESPRESSO","A small, strong shot of coffee"],
+      ["CAPPUCCINO","Espresso under foamed milk"],
+      ["PANCAKES","Stacked, buttered, and drowned in syrup"],
+      ["OMELETTE","Folded eggs, French style"],
+      ["GUACAMOLE","Avocado dip from Mexico"],
+      ["LASAGNA","Layered pasta, sauce, and cheese"],
+      ["CHEESECAKE","Rich, creamy, on a crumb crust"],
+      ["MACARON","Delicate French almond sandwich cookie"],
+      ["BRUSCHETTA","Grilled bread with tomato and basil"],
+      ["RATATOUILLE","Provençal stewed vegetables"],
+      ["SOUFFLE","A baked dish that must not fall"],
+      ["TIRAMISU","Italian coffee-soaked layered dessert"],
+      ["BOUILLABAISSE","Marseille's famous fish stew"],
+      ["CROQUEMBOUCHE","A tower of cream puffs and caramel"],
+      ["PUMPERNICKEL","Dark, dense German rye bread"]
+    ]
+  };
+  var CATS = ["All Classics"].concat(Object.keys(BANK));
+  var DIFFS = {
+    story:   { max:8, order:["rope","head","hat","body","armL","armR","legL","legR"], mult:1 },
+    classic: { max:7, order:["rope","head","body","armL","armR","legL","legR"],       mult:1.5 },
+    gallows: { max:6, order:["head","body","armL","armR","legL","legR"],              mult:2 }
+  };
+
+  var $ = function(id){ return document.getElementById(id); };
+  var state = {
+    cat:"All Classics", diff:"classic",
+    word:"", clue:"", wordCat:"", guessed:{}, hinted:{},
+    misses:0, hintsLeft:2, over:false, roundPoints:0,
+    score:0, streak:0, won:0, played:0, lastWord:"", sound:true
+  };
+
+  /* ---------- stars ---------- */
+  (function stars(){
+    var g = $("stars"), html = "";
+    for (var i=0;i<110;i++){
+      var x = Math.random()*600, y = Math.random()*330, r = (Math.random()*1.4+.5).toFixed(1);
+      var cls = Math.random()<.3 ? ' class="twinkle" style="animation-delay:'+(Math.random()*3).toFixed(1)+'s"' : "";
+      html += '<circle cx="'+x.toFixed(0)+'" cy="'+y.toFixed(0)+'" r="'+r+'" opacity="'+(0.35+Math.random()*0.65).toFixed(2)+'"'+cls+'/>';
+    }
+    g.innerHTML = html;
+  })();
+
+  /* ---------- sound ---------- */
+  var actx = null;
+  function tone(freq, t0, dur, type, vol){
+    if (!state.sound) return;
+    try{
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === "suspended") actx.resume();
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || "sine"; o.frequency.value = freq;
+      var t = actx.currentTime + (t0||0);
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(vol||.14, t+.015);
+      g.gain.exponentialRampToValueAtTime(.0001, t+dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(t); o.stop(t+dur+.05);
+    }catch(e){}
+  }
+  function sfx(name){
+    if (name==="good"){ tone(660,0,.22,"sine",.13); tone(880,.07,.3,"sine",.11); }
+    else if (name==="bad"){ tone(150,0,.3,"triangle",.16); tone(105,.05,.35,"triangle",.13); }
+    else if (name==="win"){ [523,659,784,1047,1319].forEach(function(f,i){ tone(f,i*.11,.5,"sine",.13); }); }
+    else if (name==="lose"){ [392,330,262,196].forEach(function(f,i){ tone(f,i*.17,.55,"triangle",.13); }); }
+    else if (name==="hint"){ tone(1175,0,.3,"sine",.1); tone(1568,.08,.4,"sine",.08); }
+    else { tone(520,0,.1,"sine",.06); }
+  }
+  $("soundBtn").addEventListener("click", function(){
+    state.sound = !state.sound;
+    $("soundWaves").style.opacity = state.sound ? "1" : ".15";
+    if (state.sound) sfx("tap");
+  });
+
+  /* ---------- particles (fireflies + confetti) ---------- */
+  var canvas = $("fx"), ctx = canvas.getContext("2d");
+  var W=0,H=0, flies=[], bursts=[];
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function sizeCanvas(){
+    var r = canvas.parentElement.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio||1, 2);
+    W = r.width; H = r.height;
+    canvas.width = W*dpr; canvas.height = H*dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function seedFlies(){
+    flies = [];
+    for (var i=0;i<26;i++) flies.push({
+      x:Math.random()*W, y:H*.35+Math.random()*H*.6,
+      r:1+Math.random()*1.8, p:Math.random()*Math.PI*2,
+      s:.12+Math.random()*.3, drift:Math.random()*Math.PI*2
+    });
+  }
+  function confetti(){
+    if (reduced) return;
+    var colors = ["#f2d67c","#d4af37","#e0657a","#fff3c4","#6fce9a"];
+    for (var i=0;i<130;i++){
+      var a = Math.random()*Math.PI*2, v = 2+Math.random()*6;
+      bursts.push({
+        x:W*.58, y:H*.42, vx:Math.cos(a)*v, vy:Math.sin(a)*v-3.4,
+        r:2+Math.random()*3.4, c:colors[i%colors.length],
+        life:70+Math.random()*50, rot:Math.random()*Math.PI, vr:(Math.random()-.5)*.3
+      });
+    }
+  }
+  function tick(){
+    ctx.clearRect(0,0,W,H);
+    var t = Date.now()/1000;
+    flies.forEach(function(f){
+      f.drift += .008;
+      f.x += Math.cos(f.drift)*f.s; f.y += Math.sin(f.drift*1.3)*f.s*.7 - .05;
+      if (f.y < H*.2) f.y = H*.95;
+      if (f.x < -6) f.x = W+6; if (f.x > W+6) f.x = -6;
+      var glow = .35 + .65*Math.abs(Math.sin(t*1.4 + f.p));
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r*2.3, 0, 7);
+      ctx.fillStyle = "rgba(255,217,112,"+(0.07*glow)+")"; ctx.fill();
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, 7);
+      ctx.fillStyle = "rgba(255,233,168,"+(0.85*glow)+")"; ctx.fill();
+    });
+    bursts = bursts.filter(function(b){ return b.life > 0; });
+    bursts.forEach(function(b){
+      b.life--; b.vy += .14; b.vx *= .985; b.x += b.vx; b.y += b.vy; b.rot += b.vr;
+      ctx.save(); ctx.translate(b.x,b.y); ctx.rotate(b.rot);
+      ctx.globalAlpha = Math.min(1, b.life/40);
+      ctx.fillStyle = b.c;
+      ctx.fillRect(-b.r, -b.r*.55, b.r*2, b.r*1.1);
+      ctx.restore();
+    });
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(tick);
+  }
+  sizeCanvas(); seedFlies();
+  if (!reduced) requestAnimationFrame(tick);
+  window.addEventListener("resize", function(){ sizeCanvas(); seedFlies(); });
+
+  /* ---------- category + difficulty controls ---------- */
+  var catsEl = $("cats");
+  CATS.forEach(function(c){
+    var b = document.createElement("button");
+    b.className = "cat" + (c===state.cat ? " on" : "");
+    b.textContent = c;
+    b.addEventListener("click", function(){
+      state.cat = c;
+      catsEl.querySelectorAll(".cat").forEach(function(x){ x.classList.toggle("on", x.textContent===c); });
+      sfx("tap"); newRound();
+    });
+    catsEl.appendChild(b);
+  });
+  $("diffSeg").querySelectorAll("button").forEach(function(b){
+    b.addEventListener("click", function(){
+      state.diff = b.getAttribute("data-diff");
+      $("diffSeg").querySelectorAll("button").forEach(function(x){ x.classList.toggle("on", x===b); });
+      sfx("tap"); newRound();
+    });
+  });
+
+  /* ---------- keyboard ---------- */
+  var kbEl = $("kb"), keyBtns = {};
+  ["QWERTYUIOP","ASDFGHJKL","ZXCVBNM"].forEach(function(row){
+    var r = document.createElement("div"); r.className = "kb-row";
+    row.split("").forEach(function(ch){
+      var b = document.createElement("button");
+      b.className = "key"; b.textContent = ch;
+      b.setAttribute("aria-label","Guess letter "+ch);
+      b.addEventListener("click", function(){ guess(ch); });
+      keyBtns[ch] = b; r.appendChild(b);
+    });
+    kbEl.appendChild(r);
+  });
+  document.addEventListener("keydown", function(e){
+    if ($("overlay").classList.contains("open")){
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); closeOverlay(); }
+      return;
+    }
+    var k = (e.key||"").toUpperCase();
+    if (/^[A-Z]$/.test(k) && !e.metaKey && !e.ctrlKey && !e.altKey) guess(k);
+  });
+
+  /* ---------- game ---------- */
+  function pool(){
+    var out = [];
+    var names = state.cat === "All Classics" ? Object.keys(BANK) : [state.cat];
+    names.forEach(function(n){
+      BANK[n].forEach(function(e){ out.push({word:e[0], clue:e[1], cat:n}); });
+    });
+    // difficulty biases word length
+    var letters = function(w){ return w.replace(/[^A-Z]/g,"").length; };
+    var filtered = out.filter(function(e){
+      var L = letters(e.word);
+      if (state.diff === "story") return L <= 13;
+      if (state.diff === "gallows") return L >= 7;
+      return true;
+    });
+    return filtered.length >= 6 ? filtered : out;
+  }
+  function pick(){
+    var p = pool(), choice = p[Math.floor(Math.random()*p.length)], guard = 0;
+    while (choice.word === state.lastWord && guard++ < 12)
+      choice = p[Math.floor(Math.random()*p.length)];
+    return choice;
+  }
+  function distinctLetters(){
+    var s = {};
+    state.word.split("").forEach(function(c){ if (/[A-Z]/.test(c)) s[c]=1; });
+    return Object.keys(s);
+  }
+  function foundCount(){
+    return distinctLetters().filter(function(c){ return state.guessed[c]; }).length;
+  }
+
+  function newRound(){
+    var entry = pick();
+    state.word = entry.word; state.clue = entry.clue; state.wordCat = entry.cat;
+    state.lastWord = entry.word;
+    state.guessed = {}; state.hinted = {}; state.misses = 0;
+    state.hintsLeft = 2; state.over = false; state.roundPoints = 0;
+
+    $("catName").textContent = entry.cat;
+    $("clue").textContent = "“" + entry.clue + "”";
+    $("status").innerHTML = "The gentleman awaits your first letter…";
+    $("missed").innerHTML = "";
+    $("overlay").classList.remove("open");
+    $("faceAlive").style.display = "";
+    $("faceGone").style.display = "none";
+    $("sway").classList.remove("tense");
+
+    // word tiles
+    var w = $("word"); w.innerHTML = "";
+    w.classList.toggle("compact", state.word.length > 12);
+    state.word.split("").forEach(function(c){
+      if (c === " "){ var g=document.createElement("span"); g.className="gap"; w.appendChild(g); }
+      else {
+        var t = document.createElement("span");
+        t.className = "tile"; t.textContent = c; t.setAttribute("data-letter", c);
+        w.appendChild(t);
+      }
+    });
+    // keys
+    Object.keys(keyBtns).forEach(function(k){
+      keyBtns[k].disabled = false;
+      keyBtns[k].className = "key";
+    });
+    renderFigure(); renderLives(); renderProgress(); renderStats(); renderHint();
+  }
+
+  function renderFigure(){
+    var order = DIFFS[state.diff].order;
+    ["rope","head","hat","body","armL","armR","legL","legR"].forEach(function(name){
+      var el = $("p-"+name), idx = order.indexOf(name);
+      var show;
+      if (idx === -1) show = (name === "rope"); // rope pre-hung on Gallows
+      else show = state.misses > idx;
+      el.classList.toggle("show", !!show);
+    });
+    $("sway").classList.toggle("tense", state.misses >= DIFFS[state.diff].max - 2 && !state.over);
+  }
+  function renderLives(){
+    var max = DIFFS[state.diff].max, el = $("lives");
+    el.innerHTML = "<small>Chances</small>";
+    for (var i=0;i<max;i++){
+      var p = document.createElement("span");
+      p.className = "pip" + (i < max - state.misses ? "" : " gone");
+      el.appendChild(p);
+    }
+  }
+  function renderProgress(){
+    $("progress").textContent = foundCount() + " of " + distinctLetters().length + " letters found";
+  }
+  function renderStats(){
+    $("score").textContent = state.score;
+    $("streak").textContent = state.streak;
+    $("record").textContent = state.won + " / " + state.played;
+  }
+  function renderHint(){
+    var b = $("hintBtn");
+    b.disabled = state.over || state.hintsLeft <= 0;
+    $("hintLabel").textContent = state.hintsLeft > 0
+      ? "Hint · −40 (" + state.hintsLeft + " left)" : "No hints left";
+  }
+  function revealTiles(letter, cls){
+    $("word").querySelectorAll('.tile[data-letter="'+letter+'"]').forEach(function(t, i){
+      setTimeout(function(){ t.classList.add("revealed"); if (cls) t.classList.add(cls); }, i*90);
+    });
+  }
+
+  var praise = ["Splendid!","Bravo!","Well struck!","The crowd murmurs approval.","A fine letter.","Yes — the rope slackens."];
+  var groans = ["Alas, no.","The rope creaks…","Not that one.","A gasp from the gallery.","The gentleman pales."];
+
+  function guess(letter){
+    if (state.over || state.guessed[letter]) return;
+    state.guessed[letter] = true;
+    var btn = keyBtns[letter]; btn.disabled = true;
+
+    if (state.word.indexOf(letter) !== -1){
+      btn.classList.add("good");
+      var count = state.word.split(letter).length - 1;
+      var pts = count * 10;
+      state.roundPoints += pts; state.score += pts;
+      revealTiles(letter);
+      $("status").innerHTML = praise[Math.floor(Math.random()*praise.length)] +
+        " <b>+" + pts + "</b>";
+      sfx("good");
+      renderProgress(); renderStats();
+      if (foundCount() === distinctLetters().length) endRound(true);
+    } else {
+      btn.classList.add("bad");
+      state.misses++;
+      var m = $("missed");
+      m.innerHTML = "Missed: " + Object.keys(state.guessed)
+        .filter(function(k){ return state.word.indexOf(k) === -1; })
+        .map(function(k){ return '<span class="m">'+k+'</span>'; }).join("");
+      var left = DIFFS[state.diff].max - state.misses;
+      $("status").innerHTML = groans[Math.floor(Math.random()*groans.length)] +
+        (left > 0 ? " <b>" + left + (left===1 ? " chance" : " chances") + " remain.</b>" : "");
+      sfx("bad");
+      var card = $("sceneCard");
+      card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+      renderFigure(); renderLives();
+      if (left <= 0) endRound(false);
+    }
+  }
+
+  $("hintBtn").addEventListener("click", function(){
+    if (state.over || state.hintsLeft <= 0) return;
+    var remaining = distinctLetters().filter(function(c){ return !state.guessed[c]; });
+    if (!remaining.length) return;
+    var letter = remaining[Math.floor(Math.random()*remaining.length)];
+    state.hintsLeft--;
+    state.guessed[letter] = true; state.hinted[letter] = true;
+    state.score = Math.max(0, state.score - 40);
+    state.roundPoints -= 40;
+    keyBtns[letter].disabled = true;
+    keyBtns[letter].classList.add("good");
+    revealTiles(letter, "hinted");
+    $("status").innerHTML = "A whisper from the gallery: <b>" + letter + "</b>.";
+    sfx("hint");
+    renderProgress(); renderStats(); renderHint();
+    if (foundCount() === distinctLetters().length) endRound(true);
+  });
+
+  function endRound(won){
+    state.over = true;
+    state.played++;
+    var bonus = 0;
+    if (won){
+      state.won++; state.streak++;
+      bonus = Math.round((DIFFS[state.diff].max - state.misses) * 25 * DIFFS[state.diff].mult);
+      state.score += bonus; state.roundPoints += bonus;
+      $("status").innerHTML = "<b>Saved!</b> The gentleman bows to you.";
+      sfx("win"); confetti();
+      setTimeout(confetti, 450);
+    } else {
+      state.streak = 0;
+      $("faceAlive").style.display = "none";
+      $("faceGone").style.display = "";
+      $("status").innerHTML = "The trapdoor falls…";
+      sfx("lose");
+      distinctLetters().forEach(function(c){
+        if (!state.guessed[c]) revealTiles(c, "missed-reveal");
+      });
+    }
+    Object.keys(keyBtns).forEach(function(k){ keyBtns[k].disabled = true; });
+    renderStats(); renderHint(); renderFigure();
+
+    setTimeout(function(){
+      $("endTitle").textContent = won
+        ? ["Splendid!","Bravo!","A Masterful Rescue!"][Math.floor(Math.random()*3)]
+        : "The Rope Wins";
+      $("endWord").textContent = state.word;
+      $("endClue").textContent = state.wordCat + " — " + state.clue;
+      $("endEarned").innerHTML = won
+        ? "Round points <b>+" + state.roundPoints + "</b> · rescue bonus +" + bonus +
+          (state.streak > 1 ? " · streak " + state.streak : "")
+        : "Score <b>" + state.score + "</b> · the next gentleman awaits";
+      $("overlay").classList.add("open");
+      $("nextBtn").focus();
+    }, won ? 1100 : 1400);
+  }
+  function closeOverlay(){ $("overlay").classList.remove("open"); newRound(); }
+  $("nextBtn").addEventListener("click", closeOverlay);
+  $("newBtn").addEventListener("click", function(){ sfx("tap"); newRound(); });
+
+  newRound();
+})();
+</script>
+</body>
+</html>
