@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Brain Rot Game</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Archivo:wght@500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      button { min-height: 2.25rem; }
+      :root {
+        --page: #e9e4f5;
+        --ink: #1c1430;
+        --stage: #150e2b;
+        --pink: #ff5d8f;
+        --acid: #a6e22e;
+        --cyan: #37e0d8;
+        --gold: #ffc93c;
+        --bad: #ff3860;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root { --page: #0b0718; --ink: #efeaff; }
+      }
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--ink);
+        font-family: "Archivo", system-ui, sans-serif;
+        overflow: hidden;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      .wrap {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 10px 10px 6px;
+        gap: 8px;
+      }
+      .hud {
+        width: min(560px, 100%);
+        display: flex;
+        align-items: stretch;
+        gap: 8px;
+      }
+      .stat {
+        flex: 1;
+        background: var(--stage);
+        color: #efeaff;
+        border-radius: 14px;
+        padding: 6px 12px 7px;
+        text-align: center;
+        box-shadow: 0 4px 0 rgba(21, 14, 43, .35);
+      }
+      .stat .label { font-size: 10px; font-weight: 900; letter-spacing: .14em; opacity: .65; }
+      .stat .value { font-family: "Bungee", cursive; font-size: 22px; line-height: 1.15; }
+      #comboVal { color: var(--gold); }
+      .icon-btn {
+        width: 52px;
+        border: 0;
+        border-radius: 14px;
+        background: var(--stage);
+        color: #efeaff;
+        font-size: 20px;
+        cursor: pointer;
+        box-shadow: 0 4px 0 rgba(21, 14, 43, .35);
+      }
+      .icon-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(21,14,43,.35); }
+      .stage {
+        position: relative;
+        width: min(560px, 100%);
+        flex: 1;
+        min-height: 0;
+        background: var(--stage);
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 14px 40px rgba(21, 14, 43, .45), inset 0 0 0 3px rgba(255,255,255,.06);
+      }
+      canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: pointer; }
+      .rotbar {
+        position: absolute; top: 12px; left: 14px; right: 14px;
+        pointer-events: none;
+      }
+      .rotbar .rot-label {
+        display: flex; justify-content: space-between;
+        font-size: 11px; font-weight: 900; letter-spacing: .14em; color: #efeaff;
+        text-shadow: 0 1px 4px rgba(0,0,0,.6);
+        margin-bottom: 4px;
+      }
+      .rot-track {
+        height: 14px; border-radius: 99px;
+        background: rgba(255,255,255,.14);
+        box-shadow: inset 0 0 0 2px rgba(255,255,255,.18);
+        overflow: hidden;
+      }
+      #rotFill {
+        height: 100%; width: 0%;
+        border-radius: 99px;
+        background: linear-gradient(90deg, var(--acid), #d8e021 55%, var(--bad));
+        transition: width .18s ease;
+      }
+      .overlay {
+        position: absolute; inset: 0;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        text-align: center; padding: 24px;
+        background: rgba(15, 9, 34, .72);
+        backdrop-filter: blur(3px);
+        color: #efeaff;
+        z-index: 3;
+      }
+      .overlay[hidden] { display: none; }
+      .title {
+        font-family: "Bungee", cursive;
+        font-size: clamp(44px, 13vw, 72px);
+        line-height: .95;
+        margin: 0;
+        color: var(--pink);
+        text-shadow: 0 4px 0 #7a1038, 0 8px 24px rgba(0,0,0,.5);
+        transform: rotate(-2deg);
+      }
+      .title .rot-word { color: var(--acid); text-shadow: 0 4px 0 #3d5a06, 0 8px 24px rgba(0,0,0,.5); }
+      .tagline { font-weight: 700; font-size: 16px; margin: 14px 0 4px; max-width: 34ch; }
+      .howto {
+        display: flex; flex-direction: column; gap: 7px;
+        margin: 16px 0 22px; font-size: 14.5px; font-weight: 700;
+      }
+      .howto .chip {
+        display: inline-block; padding: 2px 10px; border-radius: 99px;
+        font-size: 12px; font-weight: 900; letter-spacing: .04em; vertical-align: 1px;
+      }
+      .chip.good { background: var(--cyan); color: #06302e; }
+      .chip.bad { background: var(--bad); color: #fff; }
+      .chip.gold { background: var(--gold); color: #4a3200; }
+      .big-btn {
+        font-family: "Bungee", cursive;
+        font-size: 24px;
+        border: 0; border-radius: 16px;
+        padding: 14px 38px;
+        background: var(--acid); color: #243d02;
+        cursor: pointer;
+        box-shadow: 0 6px 0 #4c7308, 0 12px 28px rgba(0,0,0,.45);
+      }
+      .big-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #4c7308; }
+      .controls-note { margin-top: 16px; font-size: 12.5px; opacity: .75; font-weight: 700; }
+      .final-score { font-family: "Bungee", cursive; font-size: clamp(52px, 15vw, 84px); line-height: 1; color: var(--gold); text-shadow: 0 4px 0 #7a5200; margin: 6px 0 0; }
+      .rank { font-family: "Bungee", cursive; font-size: clamp(20px, 6vw, 28px); color: var(--cyan); margin: 10px 0 2px; }
+      .final-sub { font-weight: 700; opacity: .85; margin: 4px 0 22px; }
+      .hint {
+        width: min(560px, 100%);
+        text-align: center;
+        font-size: 12.5px; font-weight: 700; opacity: .7;
+        padding-bottom: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="hud">
+        <div class="stat"><div class="label">SCORE</div><div class="value" id="scoreVal">0</div></div>
+        <div class="stat"><div class="label">COMBO</div><div class="value" id="comboVal">×1</div></div>
+        <div class="stat"><div class="label">BEST</div><div class="value" id="bestVal">0</div></div>
+        <button class="icon-btn" id="soundBtn" aria-label="Toggle sound">🔊</button>
+        <button class="icon-btn" id="pauseBtn" aria-label="Pause game">⏸</button>
+      </div>
+
+      <div class="stage" id="stage">
+        <canvas id="game"></canvas>
+        <div class="rotbar">
+          <div class="rot-label"><span>🧠 BRAIN</span><span id="rotPct">0% ROTTED</span></div>
+          <div class="rot-track"><div id="rotFill"></div></div>
+        </div>
+
+        <div class="overlay" id="startOverlay">
+          <h1 class="title">BRAIN<br /><span class="rot-word">ROT</span></h1>
+          <p class="tagline">The feed is coming for your brain. Catch the good stuff. Dodge the rot.</p>
+          <div class="howto">
+            <div>Catch <span class="chip good">SLEEP</span> <span class="chip good">WATER</span> <span class="chip good">BOOK</span> to heal</div>
+            <div>Dodge <span class="chip bad">DOOMSCROLL</span> <span class="chip bad">RAGE BAIT</span> or rot faster</div>
+            <div>Grab <span class="chip gold">TOUCH GRASS</span> for a big cleanse</div>
+          </div>
+          <button class="big-btn" id="startBtn">START</button>
+          <div class="controls-note">Drag, move your mouse, or use ← → keys</div>
+        </div>
+
+        <div class="overlay" id="overOverlay" hidden>
+          <h1 class="title" style="font-size:clamp(36px,10vw,56px)">FULLY<br /><span class="rot-word">ROTTED</span></h1>
+          <div class="final-score" id="finalScore">0</div>
+          <div class="rank" id="rankLine">FEED GOBLIN</div>
+          <p class="final-sub" id="finalSub">Best: 0</p>
+          <button class="big-btn" id="againBtn">PLAY AGAIN</button>
+        </div>
+
+        <div class="overlay" id="pauseOverlay" hidden>
+          <h1 class="title" style="font-size:clamp(36px,10vw,56px)">PAUSED</h1>
+          <p class="tagline">Your brain is holding its breath.</p>
+          <div style="height:18px"></div>
+          <button class="big-btn" id="resumeBtn">RESUME</button>
+        </div>
+      </div>
+
+      <div class="hint">Rot rises on its own — keep catching good stuff to stay human.</div>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+        var canvas = document.getElementById("game");
+        var ctx = canvas.getContext("2d");
+        var stage = document.getElementById("stage");
+        var scoreVal = document.getElementById("scoreVal");
+        var comboVal = document.getElementById("comboVal");
+        var bestVal = document.getElementById("bestVal");
+        var rotFill = document.getElementById("rotFill");
+        var rotPct = document.getElementById("rotPct");
+        var startOverlay = document.getElementById("startOverlay");
+        var overOverlay = document.getElementById("overOverlay");
+        var pauseOverlay = document.getElementById("pauseOverlay");
+        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        var GOOD = ["SLEEP", "WATER", "BOOK", "WALK", "SUNLIGHT", "REAL FOOD", "FOCUS", "FRIENDS"];
+        var BAD = ["DOOMSCROLL", "3AM REELS", "RAGE BAIT", "NOTIF ×99", "COMMENT WAR", "AUTO-PLAY", "ENDLESS FEED", "DRAMA POST"];
+        var GOLD = "TOUCH GRASS";
+
+        var W = 0, H = 0, DPR = 1;
+        var state = "menu"; // menu | playing | paused | over
+        var items = [], particles = [], floaters = [];
+        var score = 0, best = 0, combo = 0, rot = 0, elapsed = 0, level = 1;
+        var spawnTimer = 0, shake = 0, flash = 0, flashColor = "255,56,96";
+        var brain = { x: 0, tx: 0, vx: 0, squash: 0, hurt: 0, blink: 0 };
+        var keys = {};
+        var soundOn = true, audio = null;
+        var bgScroll = 0;
+
+        function resize() {
+          DPR = Math.min(window.devicePixelRatio || 1, 2);
+          W = stage.clientWidth; H = stage.clientHeight;
+          canvas.width = Math.round(W * DPR);
+          canvas.height = Math.round(H * DPR);
+          ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+          if (!brain.x) { brain.x = W / 2; brain.tx = W / 2; }
+          brain.x = clamp(brain.x, 46, W - 46);
+          brain.tx = clamp(brain.tx, 46, W - 46);
+        }
+        function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+        function rand(a, b) { return a + Math.random() * (b - a); }
+        function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+        function beep(freq, dur, type, vol, slideTo) {
+          if (!soundOn) return;
+          try {
+            if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+            if (audio.state === "suspended") audio.resume();
+            var o = audio.createOscillator(), g = audio.createGain();
+            o.type = type || "sine";
+            o.frequency.setValueAtTime(freq, audio.currentTime);
+            if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, audio.currentTime + dur);
+            g.gain.setValueAtTime(vol || 0.12, audio.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + dur);
+            o.connect(g); g.connect(audio.destination);
+            o.start(); o.stop(audio.currentTime + dur);
+          } catch (e) { /* no audio, no problem */ }
+        }
+
+        function reset() {
+          items = []; particles = []; floaters = [];
+          score = 0; combo = 0; rot = 8; elapsed = 0; level = 1;
+          spawnTimer = 0.35; shake = 0; flash = 0;
+          brain.x = W / 2; brain.tx = W / 2; brain.squash = 0; brain.hurt = 0;
+          updateHud();
+        }
+
+        function mult() { return Math.min(5, 1 + Math.floor(combo / 5)); }
+
+        function updateHud() {
+          scoreVal.textContent = score;
+          comboVal.textContent = "×" + mult() + (combo > 1 ? " · " + combo : "");
+          bestVal.textContent = best;
+          rotFill.style.width = clamp(rot, 0, 100) + "%";
+          rotPct.textContent = Math.round(clamp(rot, 0, 100)) + "% ROTTED";
+        }
+
+        function spawn() {
+          var roll = Math.random();
+          var kind, label;
+          if (roll < 0.035) { kind = "gold"; label = GOLD; }
+          else if (roll < 0.035 + Math.min(0.68, 0.56 + level * 0.02)) { kind = "bad"; label = pick(BAD); }
+          else { kind = "good"; label = pick(GOOD); }
+          ctx.font = "900 13px Archivo, sans-serif";
+          var w = ctx.measureText(label).width + 26;
+          items.push({
+            kind: kind, label: label,
+            x: rand(w / 2 + 6, W - w / 2 - 6),
+            y: -24,
+            w: w, h: 30,
+            vy: rand(150, 210) + level * 26,
+            sway: rand(0, Math.PI * 2),
+            swayAmp: rand(6, 26),
+            rotA: rand(-0.12, 0.12),
+            baseX: 0
+          });
+          var it = items[items.length - 1];
+          it.baseX = it.x;
+        }
+
+        function burst(x, y, color, n) {
+          if (reduced) n = Math.ceil(n / 3);
+          for (var i = 0; i < n; i++) {
+            var a = rand(0, Math.PI * 2), s = rand(40, 260);
+            particles.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60, life: rand(0.35, 0.8), t: 0, color: color, r: rand(2, 5) });
+          }
+        }
+        function floater(x, y, text, color, size) {
+          floaters.push({ x: x, y: y, text: text, color: color, size: size || 17, t: 0, life: 0.95 });
+        }
+
+        function catchItem(it) {
+          var by = H - 84;
+          if (it.kind === "good") {
+            combo++;
+            var pts = 10 * mult();
+            score += pts;
+            rot = clamp(rot - 6, 0, 100);
+            brain.squash = 1;
+            burst(it.x, by - 30, "#37e0d8", 12);
+            floater(it.x, by - 66, "+" + pts, "#37e0d8");
+            beep(520 + combo * 24, 0.12, "sine", 0.12, 880 + combo * 24);
+          } else if (it.kind === "gold") {
+            combo++;
+            score += 50 * mult();
+            rot = clamp(rot - 26, 0, 100);
+            brain.squash = 1;
+            flash = 0.35; flashColor = "255,201,60";
+            burst(it.x, by - 30, "#ffc93c", 30);
+            floater(it.x, by - 70, "GRASS TOUCHED!", "#ffc93c", 21);
+            beep(660, 0.16, "triangle", 0.16, 1320);
+            setTimeout(function () { beep(990, 0.2, "triangle", 0.14, 1560); }, 90);
+          } else {
+            combo = 0;
+            rot = clamp(rot + 11, 0, 100);
+            brain.hurt = 0.45;
+            shake = reduced ? 0 : 9;
+            flash = 0.4; flashColor = "166,226,46";
+            burst(it.x, by - 30, "#a6e22e", 20);
+            floater(it.x, by - 66, it.label + "!", "#a6e22e", 16);
+            beep(220, 0.22, "sawtooth", 0.1, 70);
+          }
+          updateHud();
+        }
+
+        function missItem(it) {
+          if (it.kind === "good") {
+            rot = clamp(rot + 3, 0, 100);
+            floater(it.x, H - 40, "missed…", "rgba(239,234,255,.75)", 13);
+          } else if (it.kind === "bad") {
+            score += 2;
+            floater(it.x, H - 40, "dodged +2", "rgba(239,234,255,.6)", 12);
+          }
+          updateHud();
+        }
+
+        function gameOver() {
+          state = "over";
+          if (score > best) best = score;
+          updateHud();
+          var rank, sub;
+          if (score >= 1200) { rank = "MONK MODE"; sub = "The feed never stood a chance."; }
+          else if (score >= 800) { rank = "GRASS TOUCHER"; sub = "Certified mostly-human."; }
+          else if (score >= 500) { rank = "MOSTLY HUMAN"; sub = "Some rot, still functioning."; }
+          else if (score >= 250) { rank = "FEED GOBLIN"; sub = "The algorithm knows your name."; }
+          else { rank = "TERMINALLY ONLINE"; sub = "Blink twice if you can hear us."; }
+          document.getElementById("finalScore").textContent = score;
+          document.getElementById("rankLine").textContent = rank;
+          document.getElementById("finalSub").textContent = sub + "  ·  Best: " + best;
+          overOverlay.hidden = false;
+          beep(392, 0.3, "triangle", 0.14, 196);
+          setTimeout(function () { beep(262, 0.45, "triangle", 0.14, 131); }, 180);
+        }
+
+        function update(dt) {
+          bgScroll = (bgScroll + dt * 26) % 44;
+          brain.blink -= dt;
+          if (brain.blink < -rand(2.2, 4)) brain.blink = 0.14;
+          brain.squash = Math.max(0, brain.squash - dt * 5);
+          brain.hurt = Math.max(0, brain.hurt - dt);
+          shake = Math.max(0, shake - dt * 26);
+          flash = Math.max(0, flash - dt * 1.6);
+
+          // particles & floaters always animate (menu looks alive)
+          var i;
+          for (i = particles.length - 1; i >= 0; i--) {
+            var p = particles[i]; p.t += dt;
+            p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 520 * dt;
+            if (p.t > p.life) particles.splice(i, 1);
+          }
+          for (i = floaters.length - 1; i >= 0; i--) {
+            var f = floaters[i]; f.t += dt; f.y -= 46 * dt;
+            if (f.t > f.life) floaters.splice(i, 1);
+          }
+          if (state !== "playing") return;
+
+          elapsed += dt;
+          var newLevel = 1 + Math.floor(elapsed / 20);
+          if (newLevel > level) {
+            level = newLevel;
+            floater(W / 2, H * 0.34, "LEVEL " + level + " — FEED SPEEDS UP", "#ff5d8f", 20);
+            beep(440, 0.14, "square", 0.07, 880);
+          }
+          rot = clamp(rot + dt * (0.55 + level * 0.14), 0, 100);
+          if (rot >= 100) { updateHud(); gameOver(); return; }
+
+          // movement
+          var keyDir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+          if (keyDir) brain.tx = clamp(brain.tx + keyDir * 560 * dt, 46, W - 46);
+          var prevX = brain.x;
+          brain.x += (brain.tx - brain.x) * Math.min(1, dt * 14);
+          brain.vx = dt > 0 ? (brain.x - prevX) / dt : 0;
+
+          spawnTimer -= dt;
+          if (spawnTimer <= 0) {
+            spawn();
+            spawnTimer = Math.max(0.42, 0.92 - level * 0.07) * rand(0.75, 1.2);
+          }
+
+          var by = H - 84;
+          for (i = items.length - 1; i >= 0; i--) {
+            var it = items[i];
+            it.y += it.vy * dt;
+            it.sway += dt * 2.4;
+            it.x = it.baseX + Math.sin(it.sway) * it.swayAmp;
+            var caught = it.y > by - 52 && it.y < by + 6 && Math.abs(it.x - brain.x) < 52 + it.w * 0.22;
+            if (caught) { catchItem(it); items.splice(i, 1); continue; }
+            if (it.y > H + 30) { missItem(it); items.splice(i, 1); }
+          }
+          updateHud();
+        }
+
+        function lerpColor(c1, c2, t) {
+          return "rgb(" + Math.round(c1[0] + (c2[0] - c1[0]) * t) + "," +
+                         Math.round(c1[1] + (c2[1] - c1[1]) * t) + "," +
+                         Math.round(c1[2] + (c2[2] - c1[2]) * t) + ")";
+        }
+
+        function drawBrain(cx, cy, t) {
+          var rotT = clamp(rot / 100, 0, 1);
+          var body = lerpColor([255, 143, 179], [122, 199, 79], rotT);
+          var dark = lerpColor([214, 74, 120], [74, 140, 40], rotT);
+          var bob = state === "playing" || state === "menu" ? Math.sin(t * 3.2) * 3 : 0;
+          var sq = brain.squash;
+          var sx = 1 + sq * 0.16, sy = 1 - sq * 0.14;
+          var tilt = clamp(brain.vx / 2600, -0.22, 0.22);
+
+          ctx.save();
+          ctx.translate(cx, cy + bob);
+          ctx.rotate(tilt);
+          ctx.scale(sx, sy);
+
+          // little feet
+          ctx.fillStyle = dark;
+          ctx.beginPath(); ctx.ellipse(-20, 40, 13, 7, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(20, 40, 13, 7, 0, 0, Math.PI * 2); ctx.fill();
+
+          // brain blob: two lobes with bumps
+          ctx.fillStyle = body;
+          ctx.strokeStyle = dark;
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          var bumps = [
+            [-34, 16, 20], [-40, -6, 19], [-28, -26, 20], [-8, -36, 19],
+            [12, -37, 19], [30, -27, 20], [41, -7, 19], [35, 15, 20],
+            [18, 30, 19], [-2, 33, 19], [-20, 29, 19]
+          ];
+          // union look: fill all circles, then stroke a smooth outline path
+          for (var i = 0; i < bumps.length; i++) {
+            ctx.moveTo(bumps[i][0] + bumps[i][2], bumps[i][1]);
+            ctx.arc(bumps[i][0], bumps[i][1], bumps[i][2], 0, Math.PI * 2);
+          }
+          ctx.fill();
+          ctx.beginPath();
+          ctx.ellipse(0, -2, 52, 44, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // center groove + squiggles
+          ctx.strokeStyle = dark;
+          ctx.lineWidth = 3;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(0, -40);
+          ctx.bezierCurveTo(-5, -22, 5, -8, 0, 6);
+          ctx.stroke();
+          var squigs = [[-30, -18], [-22, 8], [28, -20], [24, 10], [-36, 2], [38, 0]];
+          for (i = 0; i < squigs.length; i++) {
+            ctx.beginPath();
+            ctx.arc(squigs[i][0], squigs[i][1], 6.5, Math.PI * 0.15, Math.PI * 1.35);
+            ctx.stroke();
+          }
+
+          // eyes
+          var look = clamp(brain.vx / 900, -3.5, 3.5);
+          var eyeY = 16;
+          if (brain.hurt > 0) {
+            ctx.strokeStyle = "#2b1030"; ctx.lineWidth = 3.5;
+            [-15, 15].forEach(function (ex) {
+              ctx.beginPath();
+              ctx.moveTo(ex - 6, eyeY - 6); ctx.lineTo(ex + 6, eyeY + 6);
+              ctx.moveTo(ex + 6, eyeY - 6); ctx.lineTo(ex - 6, eyeY + 6);
+              ctx.stroke();
+            });
+          } else {
+            var blinkScale = brain.blink > 0 ? 0.12 : 1;
+            [-15, 15].forEach(function (ex) {
+              ctx.fillStyle = "#fff";
+              ctx.beginPath(); ctx.ellipse(ex, eyeY, 8.5, 10 * blinkScale, 0, 0, Math.PI * 2); ctx.fill();
+              if (blinkScale > 0.5) {
+                ctx.fillStyle = "#2b1030";
+                ctx.beginPath(); ctx.arc(ex + look, eyeY + 1, 4, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = "#fff";
+                ctx.beginPath(); ctx.arc(ex + look + 1.4, eyeY - 0.6, 1.4, 0, Math.PI * 2); ctx.fill();
+              }
+            });
+          }
+
+          // mouth: smile -> flat -> wavy as rot grows
+          ctx.strokeStyle = "#2b1030"; ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          if (rotT < 0.4) ctx.arc(0, 27, 9, Math.PI * 0.15, Math.PI * 0.85);
+          else if (rotT < 0.75) { ctx.moveTo(-8, 32); ctx.lineTo(8, 32); }
+          else {
+            ctx.moveTo(-10, 32);
+            ctx.quadraticCurveTo(-5, 27, 0, 32);
+            ctx.quadraticCurveTo(5, 37, 10, 32);
+          }
+          ctx.stroke();
+
+          // stink flies at high rot
+          if (rotT > 0.65 && !reduced) {
+            ctx.fillStyle = "rgba(30,40,20,.9)";
+            for (i = 0; i < 3; i++) {
+              var a = t * (2.4 + i * 0.7) + i * 2.1;
+              var fx = Math.cos(a) * (46 + i * 7), fy = -34 + Math.sin(a * 1.7) * 12;
+              ctx.beginPath(); ctx.arc(fx, fy, 2.6, 0, Math.PI * 2); ctx.fill();
+            }
+          }
+          ctx.restore();
+        }
+
+        function drawItem(it) {
+          var colors = {
+            good: ["#37e0d8", "#06302e", "rgba(55,224,216,.45)"],
+            bad: ["#ff3860", "#ffffff", "rgba(255,56,96,.45)"],
+            gold: ["#ffc93c", "#4a3200", "rgba(255,201,60,.6)"]
+          }[it.kind];
+          ctx.save();
+          ctx.translate(it.x, it.y);
+          ctx.rotate(it.rotA + Math.sin(it.sway) * 0.06);
+          ctx.shadowColor = colors[2];
+          ctx.shadowBlur = it.kind === "gold" ? 20 : 10;
+          ctx.fillStyle = colors[0];
+          var r = it.h / 2;
+          ctx.beginPath();
+          ctx.roundRect(-it.w / 2, -it.h / 2, it.w, it.h, r);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = "rgba(255,255,255,.35)";
+          ctx.beginPath();
+          ctx.roundRect(-it.w / 2 + 4, -it.h / 2 + 3, it.w - 8, 9, 5);
+          ctx.fill();
+          ctx.fillStyle = colors[1];
+          ctx.font = "900 13px Archivo, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(it.label, 0, 1);
+          ctx.restore();
+        }
+
+        function draw(t) {
+          ctx.clearRect(0, 0, W, H);
+          // backdrop: faint endless-feed columns
+          ctx.fillStyle = "#150e2b";
+          ctx.fillRect(0, 0, W, H);
+          var grad = ctx.createRadialGradient(W / 2, H * 0.85, 40, W / 2, H * 0.85, H * 0.9);
+          grad.addColorStop(0, "rgba(255,93,143,.16)");
+          grad.addColorStop(1, "rgba(255,93,143,0)");
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, W, H);
+          ctx.font = "900 15px Archivo, sans-serif";
+          ctx.textAlign = "left";
+          ctx.fillStyle = "rgba(239,234,255,.05)";
+          var words = ["scroll", "swipe", "refresh", "scroll", "tap tap", "swipe"];
+          for (var col = 0; col < Math.ceil(W / 118); col++) {
+            for (var row = -1; row < H / 44 + 1; row++) {
+              ctx.fillText(words[(col + row + 12) % words.length], col * 118 + 8, row * 44 + bgScroll);
+            }
+          }
+          // floor
+          ctx.fillStyle = "rgba(255,255,255,.07)";
+          ctx.fillRect(0, H - 34, W, 34);
+          ctx.fillStyle = "rgba(166,226,46,.35)";
+          for (var gx = 6; gx < W; gx += 22) {
+            ctx.beginPath();
+            ctx.moveTo(gx, H - 34); ctx.lineTo(gx + 3, H - 46); ctx.lineTo(gx + 6, H - 34);
+            ctx.fill();
+          }
+
+          ctx.save();
+          if (shake > 0) ctx.translate(rand(-shake, shake), rand(-shake, shake));
+          for (var i = 0; i < items.length; i++) drawItem(items[i]);
+          drawBrain(brain.x, H - 84, t);
+          for (i = 0; i < particles.length; i++) {
+            var p = particles[i];
+            ctx.globalAlpha = 1 - p.t / p.life;
+            ctx.fillStyle = p.color;
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+          ctx.textAlign = "center";
+          for (i = 0; i < floaters.length; i++) {
+            var f = floaters[i];
+            ctx.globalAlpha = 1 - Math.pow(f.t / f.life, 2);
+            ctx.font = "900 " + f.size + "px Archivo, sans-serif";
+            ctx.fillStyle = f.color;
+            ctx.fillText(f.text, f.x, f.y);
+          }
+          ctx.globalAlpha = 1;
+          ctx.restore();
+
+          if (flash > 0) {
+            ctx.fillStyle = "rgba(" + flashColor + "," + (flash * 0.5) + ")";
+            ctx.fillRect(0, 0, W, H);
+          }
+        }
+
+        var last = performance.now();
+        function frame(now) {
+          var dt = Math.min(0.05, (now - last) / 1000);
+          last = now;
+          update(dt);
+          draw(now / 1000);
+          requestAnimationFrame(frame);
+        }
+
+        function startGame() {
+          reset();
+          state = "playing";
+          startOverlay.hidden = true;
+          overOverlay.hidden = true;
+          pauseOverlay.hidden = true;
+          beep(523, 0.12, "triangle", 0.14, 784);
+        }
+        function togglePause() {
+          if (state === "playing") { state = "paused"; pauseOverlay.hidden = false; }
+          else if (state === "paused") { state = "playing"; pauseOverlay.hidden = true; }
+        }
+
+        document.getElementById("startBtn").addEventListener("click", startGame);
+        document.getElementById("againBtn").addEventListener("click", startGame);
+        document.getElementById("resumeBtn").addEventListener("click", togglePause);
+        document.getElementById("pauseBtn").addEventListener("click", togglePause);
+        var soundBtn = document.getElementById("soundBtn");
+        soundBtn.addEventListener("click", function () {
+          soundOn = !soundOn;
+          soundBtn.textContent = soundOn ? "🔊" : "🔇";
+          if (soundOn) beep(660, 0.1, "sine", 0.1);
+        });
+
+        function pointerMove(e) {
+          var rect = canvas.getBoundingClientRect();
+          brain.tx = clamp(e.clientX - rect.left, 46, W - 46);
+        }
+        canvas.addEventListener("pointerdown", function (e) { pointerMove(e); });
+        canvas.addEventListener("pointermove", function (e) {
+          if (e.pointerType === "mouse" || e.buttons > 0) pointerMove(e);
+        });
+
+        window.addEventListener("keydown", function (e) {
+          if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") { keys.left = true; e.preventDefault(); }
+          if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") { keys.right = true; e.preventDefault(); }
+          if (e.key === " " || e.key === "Enter") {
+            if (state === "menu" || state === "over") startGame();
+            else togglePause();
+            e.preventDefault();
+          }
+          if (e.key === "p" || e.key === "P" || e.key === "Escape") togglePause();
+        });
+        window.addEventListener("keyup", function (e) {
+          if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = false;
+          if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = false;
+        });
+        document.addEventListener("visibilitychange", function () {
+          if (document.hidden && state === "playing") togglePause();
+        });
+        window.addEventListener("resize", resize);
+
+        resize();
+        reset();
+        rot = 8; updateHud();
+        requestAnimationFrame(frame);
+      })();
+    </script>
+  </body>
+</html>
