@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Block Garden</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,sans-serif;background:#10240f;color:#f2ffe8;text-align:center;padding:12px;touch-action:manipulation}h1{margin:4px;font-size:28px}.sub{opacity:.85;margin:2px 0 8px}.scores{display:flex;gap:10px;justify-content:center}.score{background:#1d3d18;border:2px solid #7ed957;border-radius:14px;padding:6px 16px}.score b{font-size:22px}#msg{min-height:26px;font-weight:700;margin:8px 4px}#board{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-width:420px;margin:8px auto}.cell{aspect-ratio:1;border-radius:8px;background:#1a3316;border:1px solid #2e5527}.cell.f{border-color:#ffffff55}.cell.ghost{outline:3px solid #ffe27a;outline-offset:-3px}#tray{display:flex;gap:12px;justify-content:center;align-items:flex-start;margin:12px auto;max-width:420px;min-height:110px}.shape{background:#1d3d18;border:2px solid #2e5527;border-radius:14px;padding:10px;cursor:grab;touch-action:none}.shape.sel{border-color:#ffe27a;box-shadow:0 0 12px #ffe27a88}.shape.used{opacity:.25;pointer-events:none}.mini{display:grid;gap:3px}.mini i{width:20px;height:20px;border-radius:5px;display:block}.mini i.e{background:transparent}button.act{background:#7ed957;color:#10240f;border:0;border-radius:999px;padding:12px 26px;font-size:18px;font-weight:800;cursor:pointer}.rules{max-width:420px;margin:12px auto;text-align:left;background:#183114;border-radius:14px;padding:10px 16px;line-height:1.45}.stamp{opacity:.6;font-size:13px}</style></head><body>
+<h1>🌸 Block Garden</h1><p class="sub">Plant shapes. Bloom full rows. No timer.</p>
+<div class="scores"><div class="score">Score<br><b id="score">0</b></div><div class="score">Best<br><b id="best">0</b></div><div class="score">Blooms<br><b id="blooms">0</b></div></div>
+<div id="msg">Drag a shape onto the garden — or tap shape, then tap a square.</div>
+<div id="board"></div><div id="tray"></div>
+<button class="act" id="restart">↻ New Game</button>
+<p id="life"></p>
+<div class="rules"><b>How to play</b><br>• Drag a shape from the tray onto the 8×8 garden (or tap shape, then tap where it goes).<br>• Fill a whole row or column and it blooms 🌸 and clears.<br>• Clear 2+ lines at once for combo points.<br>• No timer. Game ends when no tray shape fits.</div>
+<p class="stamp">Pocket Arcade · Trained Monkey Studios · Last updated Dec 31, 2026 CT</p>
+<script>
+const N=8,COLORS=['#ff6b9d','#ffb84d','#7ed957','#4dc9ff','#c77dff','#ffe27a'];
+const SHAPES=[[[0,0]],[[0,0],[0,1]],[[0,0],[1,0]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[2,0]],[[0,0],[0,1],[1,0],[1,1]],[[0,0],[0,1],[0,2],[1,1]],[[0,0],[1,0],[2,0],[2,1]],[[0,0],[0,1],[1,1],[1,2]],[[0,0],[0,1],[0,2],[0,3]],[[0,0],[1,0],[1,1],[2,1]],[[0,1],[1,0],[1,1],[1,2],[2,1]],[[0,0],[0,1],[1,0]],[[0,0],[0,1],[1,1]]];
+let grid,tray,sel,score,blooms,over;
+let life=JSON.parse(localStorage.getItem('blockGardenLife')||'{"games":0,"best":0}');
+const $=id=>document.getElementById(id);
+const fits=(s,r,c)=>s.cells.every(([dr,dc])=>r+dr<N&&c+dc<N&&!grid[(r+dr)*N+c+dc]);
+const anyFit=s=>{for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(fits(s,r,c))return true;return false};
+function newTray(){tray=[0,1,2].map(()=>({cells:SHAPES[Math.floor(Math.random()*SHAPES.length)],color:COLORS[Math.floor(Math.random()*COLORS.length)],used:false}));sel=-1}
+function render(ghost=[]){$('board').innerHTML=grid.map((v,i)=>`<div class="cell ${v?'f':''} ${ghost.includes(i)?'ghost':''}" data-i="${i}" style="${v?'background:'+v:''}"></div>`).join('');
+document.querySelectorAll('.cell').forEach(el=>el.onclick=()=>{if(sel>=0)place(sel,Math.floor(el.dataset.i/N),el.dataset.i%N)});
+$('tray').innerHTML=tray.map((s,i)=>{const R=Math.max(...s.cells.map(x=>x[0]))+1,C=Math.max(...s.cells.map(x=>x[1]))+1;let m='';for(let r=0;r<R;r++)for(let c=0;c<C;c++)m+=`<i class="${s.cells.some(x=>x[0]===r&&x[1]===c)?'':'e'}" style="background:${s.cells.some(x=>x[0]===r&&x[1]===c)?s.color:'transparent'}"></i>`;
+return `<div class="shape ${i===sel?'sel':''} ${s.used?'used':''}" data-i="${i}" draggable="true"><div class="mini" style="grid-template-columns:repeat(${C},20px)">${m}</div></div>`}).join('');
+document.querySelectorAll('.shape').forEach(el=>{el.onclick=()=>{sel=sel==el.dataset.i?-1:+el.dataset.i;render()};
+el.ondragstart=e=>{sel=+el.dataset.i;e.dataTransfer.setData('text/plain',sel)};
+el.addEventListener('touchstart',e=>{sel=+el.dataset.i;render()},{passive:true});
+el.addEventListener('touchend',e=>{const t=e.changedTouches[0],el2=document.elementFromPoint(t.clientX,t.clientY);if(el2&&el2.classList.contains('cell'))place(sel,Math.floor(el2.dataset.i/N),el2.dataset.i%N)},{passive:true});});
+document.querySelectorAll('.cell').forEach(el=>{el.ondragover=e=>e.preventDefault();el.ondrop=e=>{e.preventDefault();place(sel,Math.floor(el.dataset.i/N),el.dataset.i%N)}});
+$('score').textContent=score;$('best').textContent=Math.max(life.best,score);$('blooms').textContent=blooms;
+$('life').textContent=`Lifetime: ${life.games} games · Best ${life.best}`;}
+function place(i,r,c){if(over||i<0)return;const s=tray[i];if(!s||s.used)return;
+if(!fits(s,r,c)){$('msg').textContent='That shape does not fit there.';return}
+s.cells.forEach(([dr,dc])=>grid[(r+dr)*N+c+dc]=s.color);s.used=true;sel=-1;score+=s.cells.length;
+let lines=[];for(let k=0;k<N;k++){if([...Array(N)].every((_,j)=>grid[k*N+j]))lines.push(['r',k]);if([...Array(N)].every((_,j)=>grid[j*N+k]))lines.push(['c',k])}
+if(lines.length){blooms+=lines.length;const pts=lines.length*80+(lines.length>1?(lines.length-1)*60:0);score+=pts;
+$('msg').textContent=`🌸 Bloom! ${lines.length} line${lines.length>1?'s':''} cleared +${pts}`;
+lines.forEach(([t,k])=>{for(let j=0;j<N;j++)grid[t==='r'?k*N+j:j*N+k]=null});}
+else $('msg').textContent='Planted. Keep growing!';
+if(tray.every(s=>s.used))newTray();
+if(!tray.some(s=>!s.used&&anyFit(s))){over=true;life.games++;life.best=Math.max(life.best,score);localStorage.setItem('blockGardenLife',JSON.stringify(life));
+$('msg').textContent=`🌻 Garden full! Final score ${score}. Tap New Game.`;}
+render();}
+function start(){grid=Array(N*N).fill(null);score=0;blooms=0;over=false;newTray();$('msg').textContent='Drag a shape onto the garden — or tap shape, then tap a square.';render()}
+$('restart').onclick=start;start();
+</script></body></html>
