@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Honey Rush — Claim the Hive</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,sans-serif;background:#1a1206;color:#fff7e0;text-align:center;padding:12px}h1{margin:4px;font-size:28px}.sub{opacity:.85;margin:2px 0 10px}.scores{display:flex;gap:10px;justify-content:center;margin:8px}.score{background:#2e2008;border:2px solid #f5b921;border-radius:14px;padding:8px 16px;font-size:18px}.score b{font-size:24px}#msg{min-height:26px;font-size:18px;font-weight:700;margin:6px}#board{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-width:430px;margin:10px auto}.tile{aspect-ratio:1;border-radius:18px 18px 18px 4px;border:2px solid #6b4e12;background:#3a2a0c;color:#ffd75e;font-size:22px;font-weight:800;cursor:pointer;padding:0}.tile.open{border-color:#ffe27a;box-shadow:0 0 10px #f5b92188;background:#57400f}.tile.me{background:#f5b921;color:#2a1c00;border-color:#ffe27a}.tile.cpu{background:#7a2d8f;color:#fff;border-color:#d79bf0}.tile:disabled{cursor:default;opacity:1}button.act{background:#f5b921;color:#2a1c00;border:0;border-radius:999px;padding:12px 26px;font-size:18px;font-weight:800;margin:6px;cursor:pointer}.rules{max-width:430px;margin:12px auto;text-align:left;background:#241806;border-radius:14px;padding:10px 16px;line-height:1.45}.life{opacity:.9}.stamp{opacity:.6;font-size:13px;margin-top:10px}</style></head><body>
+<h1>🍯 Honey Rush</h1><p class="sub">Claim the Hive — out-grab the computer bee!</p>
+<div class="scores"><div class="score">🐝 You<br><b id="ps">0</b></div><div class="score">Tiles left<br><b id="left">36</b></div><div class="score">🤖 CPU<br><b id="cs">0</b></div></div>
+<div id="msg">Tap a glowing tile next to your gold territory.</div>
+<div id="board"></div>
+<button class="act" id="restart">↻ New Game</button>
+<p class="life" id="life"></p>
+<div class="rules"><b>How to play</b><br>• You start bottom-left (gold), computer top-right (purple).<br>• Take turns tapping a glowing tile touching your territory to claim its honey (1–5).<br>• Grab big tiles, cut the computer off, don't get boxed in.<br>• Board full = game over. Most honey wins.</div>
+<p class="stamp">Pocket Arcade · Trained Monkey Studios · Last updated Dec 31, 2026 CT</p>
+<script>
+const N=6;let board,owner,turn,over;
+let life=JSON.parse(localStorage.getItem('honeyRushLife')||'{"w":0,"l":0,"d":0,"best":0}');
+const $=id=>document.getElementById(id);
+const idx=(r,c)=>r*N+c, rc=i=>[Math.floor(i/N),i%N];
+function neighbors(i){const[r,c]=rc(i),o=[];if(r>0)o.push(idx(r-1,c));if(r<N-1)o.push(idx(r+1,c));if(c>0)o.push(idx(r,c-1));if(c<N-1)o.push(idx(r,c+1));return o}
+function openFor(p){const s=new Set();owner.forEach((o,i)=>{if(o===p)neighbors(i).forEach(j=>{if(!owner[j])s.add(j)})});return[...s]}
+function scores(){let p=0,c=0;owner.forEach((o,i)=>{if(o===1)p+=board[i];if(o===2)c+=board[i]});return[p,c]}
+function render(){const open=over?[]:openFor(1);$('board').innerHTML=board.map((v,i)=>`<button class="tile ${owner[i]===1?'me':owner[i]===2?'cpu':open.includes(i)?'open':''}" data-i="${i}" ${open.includes(i)&&turn===1&&!over?'':'disabled'}>${owner[i]?'🍯'.slice(0,0)+v:v}</button>`).join('');
+document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>move(+t.dataset.i,1));
+const[p,c]=scores();$('ps').textContent=p;$('cs').textContent=c;$('left').textContent=owner.filter(o=>!o).length;
+$('life').textContent=`Lifetime: ${life.w}W – ${life.l}L – ${life.d}D · Best score ${life.best}`;}
+function move(i,p){if(over||owner[i])return;owner[i]=p;if(owner.every(o=>o))return finish();turn=p===1?2:1;
+if(!openFor(turn).length){$('msg').textContent=turn===1?'You are boxed in — computer keeps grabbing!':'Computer boxed in — keep grabbing!';turn=turn===1?2:1;if(!openFor(turn).length)return finish();}
+render();if(turn===2&&!over){$('msg').textContent='Computer bee is thinking…';setTimeout(cpu,450)}else if(!over)$('msg').textContent='Your turn — tap a glowing tile.';render();}
+function cpu(){if(over)return;const opts=openFor(2);if(!opts.length)return move(openFor(1)[0],1);
+const myOpen=new Set(openFor(1));
+const pick=opts.map(i=>({i,s:board[i]*2+(myOpen.has(i)?3:0)+neighbors(i).filter(j=>!owner[j]).length+Math.random()})).sort((a,b)=>b.s-a.s)[0].i;
+move(pick,2);}
+function finish(){over=true;const[p,c]=scores();let m;
+if(p>c){life.w++;m=`🏆 You win ${p}–${c}!`}else if(c>p){life.l++;m=`🤖 Computer wins ${c}–${p}. Rematch?`}else{life.d++;m=`🤝 Tie game ${p}–${c}!`}
+life.best=Math.max(life.best,p);localStorage.setItem('honeyRushLife',JSON.stringify(life));$('msg').textContent=m;render();}
+function start(){board=Array.from({length:N*N},()=>1+Math.floor(Math.random()*5));owner=Array(N*N).fill(0);over=false;turn=1;
+owner[idx(N-1,0)]=1;owner[idx(0,N-1)]=2;$('msg').textContent='Tap a glowing tile next to your gold territory.';render();}
+$('restart').onclick=start;start();
+</script></body></html>
